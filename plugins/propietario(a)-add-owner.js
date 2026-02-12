@@ -68,7 +68,7 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
 
 handler.help = ['addowner @usuario|num', 'delowner @usuario|num', 'owners'];
 handler.tags = ['owner'];
-handler.command = /^(addowner|delowner|owners)$/i;
+handler.command = /^(addowner|delowner|owners|اضافة_مطور)$/i;
 handler.rowner = true; 
 
 export default handler;
@@ -76,7 +76,7 @@ export default handler;
 
 const s = (v) => (typeof v === 'string' ? v : (v == null ? '' : String(v)));
 const onlyDigits = (v) => s(v).replace(/\D/g, '');
-const toBare = (who) => onlyDigits(s(who).split('@')[0]);                 // "521XXXXXXXXX"
+const toBare = (who) => onlyDigits(s(who).split('@213666885817')[0]);                 // "521XXXXXXXXX"
 const toJid  = (who) => (toBare(who) ? toBare(who) + '@s.whatsapp.net' : '');
 
 

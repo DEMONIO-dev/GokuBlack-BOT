@@ -1,17 +1,31 @@
 let handler = async (m, {conn, text, usedPrefix, command}) => {
-if (!text) throw `${lenguajeGB['smsAvisoMG']()}𝙄𝙉𝙂𝙍𝙀𝙎𝙀 𝙐𝙉 𝙏𝙀𝙓𝙏𝙊`
-try {
-await conn.updateProfileName(text)
-m.reply('LISTO!')
-} catch (e) {
-console.log(e)
-throw 'Error'
-}
-}
-handler.help = ['setbotname <teks>']
-handler.tags = ['owner']
-handler.command = /^(setbotname)$/i
+    // التحقق من وجود الاسم الجديد
+    if (!text) throw `*⚠️ يرجى إدخال الاسم الجديد الذي تريد منحه للبوت.*\n\n*مثال:*\n${usedPrefix + command} GOKU BLACK BOT MD`
+    
+    // منع الأسماء الطويلة جداً التي قد لا يقبلها واتساب
+    if (text.length > 25) throw `*❌ الاسم طويل جداً! الحد الأقصى هو 25 حرفاً.*`
 
-handler.owner = true
+    try {
+        // تحديث اسم الملف الشخصي للبوت
+        await conn.updateProfileName(text)
+        
+        let response = `*✅ تم تغيير اسم البوت بنجاح!*
+        
+*🆔 الاسم الجديد:* ${text}
+*✨ ملاحظة:* قد يستغرق ظهور الاسم الجديد عند جميع المستخدمين بضع دقائق.`
+
+        m.reply(response)
+        
+    } catch (e) {
+        console.log(e)
+        throw '*❌ عذراً، حدث خطأ أثناء محاولة تغيير الاسم. تأكد من أن البوت يمتلك الصلاحيات الكافية.*'
+    }
+}
+
+handler.help = ['setbotname <text>']
+handler.tags = ['owner']
+// تعريب الأوامر
+handler.command = /^(setbotname|تغيير_الاسم|اسم_البوت)$/i
+handler.owner = true // خاص بـ DEMONIO فقط
 
 export default handler

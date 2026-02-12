@@ -1,15 +1,29 @@
-let handler = async (m, {conn, text}) => {
-if (!text) throw `${lenguajeGB['smsAvisoMG']()}𝙄𝙉𝙂𝙍𝙀𝙎𝙀 𝙐𝙉 𝙏𝙀𝙓𝙏𝙊`
-try {
-await conn.updateProfileStatus(text).catch((_) => _)
-conn.reply(m.chat, `${lenguajeGB['smsAvisoEG']()}𝙄𝙉𝙁𝙊 𝘾𝘼𝙈𝘽𝙄𝘼𝘿𝘼 𝘾𝙊𝙉 𝙀𝙓𝙄𝙏𝙊𝙎 ✅️`, m)
-} catch {
-throw 'Well, Error Sis...'
+let handler = async (m, {conn, text, usedPrefix, command}) => {
+    // التحقق من وجود نص السيرة الذاتية (Bio)
+    if (!text) throw `*⚠️ يرجى إدخال النص الذي تريد وضعه في وصف البوت (Bio).*\n\n*مثال:*\n${usedPrefix + command} GOKU BLACK BOT MD ⚡`
+    
+    try {
+        // تحديث حالة الملف الشخصي (Bio)
+        await conn.updateProfileStatus(text).catch((_) => _)
+        
+        let response = `*✅ تمت العملية بنجاح!*
+        
+*📝 الحالة الجديدة:* ${text}
+*📢 تنبيه:* تم تحديث وصف البوت التعريفي ليراه الجميع الآن.`
+
+        conn.reply(m.chat, response, m)
+        
+    } catch (e) {
+        console.error(e)
+        throw '*❌ عذراً، حدث خطأ أثناء محاولة تغيير الوصف.*'
+    }
 }
-}
-handler.help = ['setbotbio <teks>']
+
+handler.help = ['setbotbio <text>']
 handler.tags = ['owner']
-handler.command = /^setbiobot|setbotbio$/i
-handler.owner = true
+// تعريب الأوامر
+handler.command = /^(setbiobot|setbotbio|تغيير_الوصف|وضع_حالة)$/i
+handler.owner = true // خاص بـ DEMONIO فقط
 
 export default handler
+

@@ -1,12 +1,21 @@
 let handler = async (m, {conn, text, isROwner, isOwner}) => {
-if (text) {
-global.db.data.chats[m.chat].sBye = text
-conn.reply(m.chat, lenguajeGB.smsSetB(), fkontak, m)
-//conn.sendButton(m.chat, wm, lenguajeGB['smsSetB'](), null, [[lenguajeGB.smsConMenu(), `/menu`]], fkontak, m)
-} else throw `${lenguajeGB['smsSetB2']()}`
+    // التحقق من وجود نص الرسالة
+    if (text) {
+        // حفظ رسالة الوداع في قاعدة بيانات المجموعة
+        global.db.data.chats[m.chat].sBye = text
+        conn.reply(m.chat, `✅ *تم حفظ رسالة الوداع بنجاح:*\n\n"${text}"`, m)
+    } else {
+        // رسالة تنبيه عند عدم إدخال نص
+        throw `⚠️ *تنبيه:* يرجى كتابة نص رسالة الوداع.\n\n*مثال:* .وداعا مع السلامة يا @user`
+    }
 }
-handler.command = ['setbye', 'despedida']
+
+handler.help = ['setbye']
+handler.tags = ['group']
+// إضافة "وداعا" و "تعيين_الوداع" كأوامر عربية
+handler.command = ['setbye', 'despedida', 'وداعا', 'تعيين_الوداع']
 handler.botAdmin = true
 handler.admin = true
 handler.group = true
+
 export default handler

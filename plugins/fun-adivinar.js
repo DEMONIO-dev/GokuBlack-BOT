@@ -2,137 +2,131 @@ import fs from 'fs'
 import fetch from 'node-fetch'
 import similarity from 'similarity'
 
-let timeout = 60000 //60s
-let timeout2 = 20000 //20s
+let timeout = 60000 // 60 ثانية للألغاز والأفلام
+let timeout2 = 20000 // 20 ثانية للأسئلة العامة (Trivia)
 let poin = 500
 const threshold = 0.72
 let juegos = {}
 
+// ملفات الاحتياط في حال تعطل الذكاء الاصطناعي
 const archivosRespaldo = {
-acertijo: 'acertijo.json',
-pelicula: 'peliculas.json',
-trivia: 'trivia.json'
+    acertijo: 'acertijo.json',
+    pelicula: 'peliculas.json',
+    trivia: 'trivia.json'
 }
 
 async function obtenerPregunta(tipo) {
-let prompt = ''
-if (tipo === 'acertijo') {
-prompt =
-'Genera un acertijo con su respuesta en formato JSON: {"question": "<pregunta>", "response": "<respuesta>"}. Solo genera el JSON sin ningún comentario adicional.'
-} else if (tipo === 'pelicula') {
-prompt =
-'Genera un juego de adivinar película usando emojis como pista, en formato JSON: {"question": "<pregunta>", "response": "<respuesta>"}. Solo genera el JSON sin ningún comentario adicional.'
-} else if (tipo === 'trivia') {
-prompt =
-'Genera una pregunta de trivia con opciones múltiples en formato JSON, siguiendo este formato: {"question": "<pregunta>\\n\\nA) ...\\n\\nB) ...\\n\\nC) ...", "response": "<letra de la respuesta correcta>"}. Solo genera el JSON sin ningún comentario adicional.'
+    let prompt = ''
+    if (tipo === 'acertijo') {
+        prompt = 'أعطني لغزاً صعباً مع حله باللغة العربية بصيغة JSON: {"question": "<اللغز>", "response": "<الحل>"}. لا تكتب أي نص آخر خارج الـ JSON.'
+    } else if (tipo === 'pelicula') {
+        prompt = 'أعطني اسم فيلم مشهور باستخدام الإيموجي فقط كدليل بصيغة JSON: {"question": "<الإيموجي>", "response": "<اسم الفيلم>"}. لا تكتب أي نص آخر خارج الـ JSON.'
+    } else if (tipo === 'trivia') {
+        prompt = 'أعطني سؤال معلومات عامة مع خيارات بصيغة JSON: {"question": "<السؤال>\\n\\nA) ..\\n\\nB) ..\\n\\nC) ..", "response": "<حرف الإجابة الصحيحة>"}. لا تكتب أي نص آخر خارج الـ JSON.'
+    }
+
+    try {
+        let gpt = await fetch(`${apis}/ia/gptweb?text=${encodeURIComponent(prompt)}`)
+        let res = await gpt.json()
+        if (res.data) {
+            let dataText = res.data.match(/\{[\s\S]*\}/)?.[0] // استخراج الـ JSON فقط
+            try {
+                return JSON.parse(dataText)
+            } catch (error) {
+                console.error('Error parsing AI JSON')
+            }
+        }
+    } catch (error) {
+        console.error(`AI Error for ${tipo}`)
+    }
+
+    // العودة للملفات المحلية في حال فشل الذكاء الاصطناعي
+    try {
+        let archivo = `./src/game/${archivosRespaldo[tipo]}`
+        if (fs.existsSync(archivo)) {
+            let data = JSON.parse(fs.readFileSync(archivo))
+            return data[Math.floor(Math.random() * data.length)]
+        }
+    } catch (error) { return null }
 }
 
-try {
-let gpt = await fetch(`${apis}/ia/gptweb?text=${encodeURIComponent(prompt)}`)
-let res = await gpt.json()
-if (res.data) {
-let dataText = res.data
-const match = dataText.match(/```json\s*([\s\S]*?)\s*```/)
-if (match) {
-dataText = match[1]
-}
-try {
-return JSON.parse(dataText)
-} catch (error) {
-console.error('Error al parsear JSON de la API:', error)
-}
-}
-} catch (error) {
-console.error(`Error en la API para ${tipo}:`, error)
-}
+let handler = async (m, { conn, command }) => {
+    let id = m.chat
+    let name = await conn.getName(m.sender)
 
-try {
-let archivo = `./src/game/${archivosRespaldo[tipo]}`
-let data = JSON.parse(fs.readFileSync(archivo))
-return data[Math.floor(Math.random() * data.length)]
-} catch (error) {
-return null
-}
-}
+    if (juegos[id]) return m.reply(`🥊 *يا ${name}، لا تزال هناك لعبة قائمة في هذه الدردشة! أجب عليها أولاً.*`)
 
-let handler = async (m, {conn, command}) => {
-let id = m.chat
-if (juegos[id]) return conn.reply(m.chat, '❌️ Todavía hay un juegos sin responder en este chat', m)
-try {
-let tipo = ''
-if (/^(acertijo|acert|adivinanza|tekateki)$/i.test(command)) tipo = 'acertijo'
-else if (/^(advpe|adv|peliculas|pelicula)$/i.test(command)) tipo = 'pelicula'
-else if (/^(trivia|triviador)$/i.test(command)) tipo = 'trivia'
-if (!tipo) return
-let pregunta = await obtenerPregunta(tipo)
-if (!pregunta) return
-let caption = ''
-if (tipo === 'acertijo') {
-caption = `${pregunta.question}\n\n*• Tiempo:* ${timeout / 1000}s\n*• Bono:* +${poin} XP`
-} else if (tipo === 'pelicula') {
-let clue = pregunta.response.replace(/[A-Za-z]/g, '_')
-caption = `${pregunta.question}\n\n*Pista:* ${clue}\n\n*• Tiempo:* ${timeout / 1000}s\n*• Bono:* +${poin} XP`
-} else if (tipo === 'trivia') {
-caption = `${pregunta.question}\n\n*• Tiempo:* ${timeout2 / 1000}s\n*• Bono:* +${poin} XP\n\n💫 Responde a este mensaje con la letra de la opción correcta ✅`
-}
-let enviado = await conn.reply(m.chat, caption, m)
-juegos[id] = {
-tipo,
-pregunta,
-caption: enviado,
-puntos: poin,
-timeout: setTimeout(
-() => {
-if (juegos[id]) {
-conn.reply(m.chat, `⏳ ¡Tiempo agotado! La respuesta era: *${pregunta.response}*`, enviado)
-delete juegos[id]
-}
-},
-tipo === 'trivia' ? timeout2 : timeout
-)
-}
-} catch (e) {
-console.error(e)
-}
+    try {
+        let tipo = ''
+        if (/^(لغز|acertijo|acert)$/i.test(command)) tipo = 'acertijo'
+        else if (/^(فيلم|advpe|peliculas)$/i.test(command)) tipo = 'pelicula'
+        else if (/^(سؤال|trivia)$/i.test(command)) tipo = 'trivia'
+        
+        if (!tipo) return
+
+        m.react('🎮')
+        let pregunta = await obtenerPregunta(tipo)
+        if (!pregunta) return m.reply('❌ *فشل توليد السؤال، حاول مرة أخرى.*')
+
+        let caption = `🥊 *GOKU BLACK - GAMES* 🥊\n`
+        caption += `━━━━━━━━━━━━━━━━━━━━━━\n`
+        
+        if (tipo === 'acertijo') {
+            caption += `🧩 *اللغز:* ${pregunta.question}\n\n`
+            caption += `⏳ *الوقت:* ${timeout / 1000} ثانية\n`
+        } else if (tipo === 'pelicula') {
+            caption += `🎬 *خمن الفيلم من الإيموجي:* ${pregunta.question}\n\n`
+            caption += `⏳ *الوقت:* ${timeout / 1000} ثانية\n`
+        } else if (tipo === 'trivia') {
+            caption += `🧐 *سؤال ذكاء:*\n${pregunta.question}\n\n`
+            caption += `⏳ *الوقت:* ${timeout2 / 1000} ثانية\n`
+        }
+
+        caption += `💰 *الجائزة:* +${poin} XP\n`
+        caption += `━━━━━━━━━━━━━━━━━━━━━━\n`
+        caption += `✨ *أجب على هذه الرسالة للحل!*`
+
+        let enviado = await conn.reply(m.chat, caption, m)
+        
+        juegos[id] = {
+            tipo,
+            pregunta,
+            caption: enviado,
+            puntos: poin,
+            timeout: setTimeout(() => {
+                if (juegos[id]) {
+                    conn.reply(m.chat, `⏳ *انتهى الوقت!* \nالحل الصحيح كان: *${pregunta.response}*`, enviado)
+                    delete juegos[id]
+                }
+            }, tipo === 'trivia' ? timeout2 : timeout)
+        }
+    } catch (e) { console.error(e) }
 }
 
 handler.before = async (m) => {
-let id = m.chat
-if (!juegos[id] || !m.quoted || !m.quoted.fromMe || !m.quoted.id) return
-let juego = juegos[id]
-if (m.quoted.id !== juego.caption.key.id) return
+    let id = m.chat
+    if (!juegos[id] || !m.quoted || !m.quoted.fromMe) return
+    let juego = juegos[id]
+    if (m.quoted.id !== juego.caption.key.id) return
 
-let respuestaCorrecta = juego.pregunta.response.toLowerCase().trim()
-let respuestaUsuario = m.text.toLowerCase().trim()
-if (respuestaUsuario === respuestaCorrecta) {
-global.db.data.users[m.sender].exp += juego.puntos
-m.reply(`✅ *¡Correcto!*\nGanaste +${juego.puntos} XP`)
-clearTimeout(juego.timeout)
-delete juegos[id]
-} else if (similarity(respuestaUsuario, respuestaCorrecta) >= threshold) {
-m.reply('🔥 *Casi!* La respuesta es muy parecida.')
-} else {
-m.reply('❌ *Incorrecto!* Intenta de nuevo.')
+    let respuestaCorrecta = juego.pregunta.response.toLowerCase().trim()
+    let respuestaUsuario = m.text.toLowerCase().trim()
+
+    if (respuestaUsuario === respuestaCorrecta) {
+        global.db.data.users[m.sender].exp += juego.puntos
+        m.reply(`✅ *إجابة صحيحة يا ${await conn.getName(m.sender)}!*\n\nلقد حصلت على +${juego.puntos} XP ⚡`)
+        clearTimeout(juego.timeout)
+        delete juegos[id]
+    } else if (similarity(respuestaUsuario, respuestaCorrecta) >= threshold) {
+        m.reply('🔥 *قريب جداً!* اقتربت من الحل الصحيح، حاول مرة أخرى.')
+    } else {
+        m.react('❌')
+    }
 }
-}
-handler.help = ['acertijo', 'pelicula', 'trivia']
+
+handler.help = ['لغز', 'فيلم', 'سؤال']
 handler.tags = ['game']
-handler.command = /^(acertijo|acert|adivinanza|tekateki|advpe|adv|peliculas|pelicula|trivia|triviador)$/i
+handler.command = /^(لغز|acertijo|acert|فيلم|peliculas|advpe|سؤال|trivia)$/i
 handler.register = true
 
 export default handler
-
-async function fetchJson(url, options) {
-try {
-options ? options : {}
-const res = await axios({
-method: 'GET',
-url: url,
-headers: {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/95.0.4638.69 Safari/537.36'},
-...options
-})
-return res.data
-} catch (err) {
-return err
-}
-}

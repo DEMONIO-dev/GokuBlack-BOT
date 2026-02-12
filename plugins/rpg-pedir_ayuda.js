@@ -1,19 +1,26 @@
 let handler = async (m, {isOwner, isAdmin, conn, text, participants, args, command}) => {
-//if (!(isAdmin || isOwner)) {
-//global.dfail('admin', m, conn)
-//throw false
-//}
+// التحقق من أن المستخدم أدمن أو مطور (اختياري، حالياً معطل كما في الكود الأصلي)
+// if (!(isAdmin || isOwner)) {
+// global.dfail('admin', m, conn)
+// throw false
+// }
+
 let pesan = args.join` `
-let oi = `*ღ 𝙈𝙀𝙉𝙎𝘼𝙅𝙀:* ${pesan}`
-let teks = `╭━〔 *𝙋𝙄𝘿𝙄𝙀𝙉𝘿𝙊 𝘼𝙔𝙐𝘿𝘼 | 𝙃𝙀𝙇𝙋* 〕━⬣\n\n${oi}\n\n`
+let oi = `*ღ الـرسـالـة:* ${pesan ? pesan : 'لا توجد رسالة'}`
+let teks = `╭━〔 *🔔 نـداء لـلـمـسـاعـدة 🔔* 〕━⬣\n\n${oi}\n\n`
+
 for (let mem of participants) {
 teks += `┃➥ @${mem.id.split('@')[0]}\n`
 }
-teks += `╰━━━━━━[ *𓃠 ${vs}* ]━━━━━━⬣`
+
+teks += `╰━━━━━━[ *GOKU BLACK BOT MD* ]━━━━━━⬣`
+
 conn.sendMessage(m.chat, {text: teks, mentions: participants.map((a) => a.id)})
 }
-handler.help = ['tagall <mesaje>', 'invocar <mesaje>']
+
+handler.help = ['pedirayuda <الرسالة>']
 handler.tags = ['group']
-handler.command = /^(pedirayuda)$/i
+handler.command = /^(pedirayuda|طلب_مساعدة|منشن_مساعدة)$/i
 handler.group = true
+
 export default handler

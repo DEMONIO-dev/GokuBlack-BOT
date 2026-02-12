@@ -1,29 +1,28 @@
 let handler = async (m, {conn, isPrems}) => {
-//lastmiming
 let user = global.db.data.users[m.sender]
 let premium = user.premium
 let minar = `${pickRandom([
-    'Que pro 😎 has minado',
-    '🌟✨ Genial!! Obtienes',
-    'WOW!! eres un(a) gran Minero(a) ⛏️ Obtienes',
-    'Has Minado!!',
-    '😲 Lograste Minar la cantidad de',
-    'Tus Ingresos subiran gracias a que minaste',
-    '⛏️⛏️⛏️⛏️⛏️ Minando',
-    '🤩 SII!!! AHORA TIENES',
-    'La minaria esta de tu lado, por ello obtienes',
-    '😻 La suerte de Minar',
-    '♻️ Tu Mision se ha cumplido, lograste minar',
-    '⛏️ La Mineria te ha beneficiado con',
-    '🛣️ Has encontrado un Lugar y por minar dicho lugar Obtienes',
-    '👾 Gracias a que has minado tus ingresos suman',
-    'Felicidades!! Ahora tienes',
-    '⛏️⛏️⛏️ Obtienes'
+    'يا لك من محترف 😎 لقد قمت بتعدين',
+    '🌟✨ رائع!! لقد حصلت على',
+    'واو!! أنت عامل منجم أسطوري ⛏️ وجدت',
+    'تم التعدين بنجاح!!',
+    '😲 لقد نجحت في استخراج كمية قدرها',
+    'أرباحك ستنفجر لأنك عدّنت',
+    '⛏️⛏️⛏️⛏️⛏️ جاري استخراج الخبرة...',
+    '🤩 نعم!!! الآن تمتلك',
+    'المنجم يبتسم لك، لقد حصلت على',
+    '😻 يا لك من محظوظ في التعدين',
+    '♻️ تمت المهمة بنجاح، استخرجت',
+    '⛏️ المنجم كافأك بـ',
+    '🛣️ وجدت مكاناً سرياً وبالتعدين فيه حصلت على',
+    '👾 بفضل مهاراتك، زادت خبرتك بمقدار',
+    'تهانينا!! الآن ارتفعت نقاطك بـ',
+    '⛏️⛏️⛏️ حصلت على'
   ])}`
 
-let pp =
-'https://media.istockphoto.com/vectors/basic-rgb-vector-id1315251368?b=1&k=6&m=1315251368&s=170667a&w=0&h=2BgQx5Pu2CewGeq93Qxsyoyw5oT4gioHOOIkHb7PoyY='
+let pp = 'https://media.istockphoto.com/vectors/basic-rgb-vector-id1315251368?b=1&k=6&m=1315251368&s=170667a&w=0&h=2BgQx5Pu2CewGeq93Qxsyoyw5oT4gioHOOIkHb7PoyY='
 
+// احتمالات الموارد الإضافية (خيوط، فحم، ذهب)
 let string = `${pickRandom([1, 2, 3, 4, 5])}` * 1
 let stringpremium = `${pickRandom([3, 4, 6, 7, 9, 11])}` * 1
 
@@ -38,22 +37,19 @@ string: premium ? stringpremium : string,
 coal: premium ? coalpremium : coal,
 emas: premium ? emaspremium : emas
 }
-//let xp = Math.floor(Math.random() * 2000)
-let xp =
-`${pickRandom([100, 200, 250, 300, 370, 400, 450, 480, 500, 510, 640, 680, 704, 760, 800, 840, 880, 900, 1000, 1059, 1080, 1100, 1190, 1230, 1380, 1399, 1290, 1300, 1340, 1350, 1590, 1400, 1450, 1700, 1800, 1900, 2000, 0, 0, 10, 1, 99, 999, 1789, 1430])}` *
-1
-let exppremium =
-`${pickRandom([500, 600, 700, 800, 900, 1000, 1050, 1150, 1200, 1250, 1300, 1350, 1400, 1450, 1500, 1550, 1600, 1650, 1700, 1750, 1800, 1850, 1950, 2000, 2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800, 2900, 3000, 3100, 3200, 3400, 3500, 3600, 3700, 3800, 3850, 3900, 3950, 4000])}` *
-1
 
-let time = user.lastmiming + 600000 //10 min
+// احتمالات نقاط الخبرة XP
+let xp = `${pickRandom([100, 200, 250, 300, 370, 400, 450, 480, 500, 510, 640, 680, 704, 760, 800, 840, 880, 900, 1000, 1059, 1080, 1100, 1190, 1230, 1380, 1399, 1290, 1300, 1340, 1350, 1590, 1400, 1450, 1700, 1800, 1900, 2000, 0, 0, 10, 1, 99, 999, 1789, 1430])}` * 1
+let exppremium = `${pickRandom([500, 600, 700, 800, 900, 1000, 1050, 1150, 1200, 1250, 1300, 1350, 1400, 1450, 1500, 1550, 1600, 1650, 1700, 1750, 1800, 1850, 1950, 2000, 2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800, 2900, 3000, 3100, 3200, 3400, 3500, 3600, 3700, 3800, 3850, 3900, 3950, 4000])}` * 1
+
+let time = user.lastmiming + 600000 // 10 دقائق
 if (new Date() - user.lastmiming < 600000)
 return await conn.reply(
 m.chat,
-`*⏱️ 𝙑𝙪𝙚𝙡𝙫𝙖 𝙚𝙣 ${msToTime(time - new Date())} 𝙥𝙖𝙧𝙖 𝙘𝙤𝙣𝙩𝙞𝙣𝙪𝙖𝙧 𝙢𝙞𝙣𝙖𝙣𝙙𝙤 ${global.rpgshopp.emoticon('exp')}⛏️*\n\n*𝙂𝙚𝙩 𝙗𝙖𝙘𝙠 𝙞𝙣 ${msToTime(time - new Date())} 𝙩𝙤 𝙢𝙞𝙣𝙚 ${global.rpgshopp.emoticon('exp')}⛏️*`,
-fkontak,
+`*⏱️ عُد مجدداً بعد ${msToTime(time - new Date())} لمواصلة التعدين ${global.rpgshopp.emoticon('exp')}⛏️*`,
 m
 )
+
 user.exp += premium ? exppremium : xp
 let texto = ''
 for (let reward of Object.keys(recompensas)) {
@@ -62,24 +58,21 @@ user[reward] += recompensas[reward]
 texto += `+${recompensas[reward]} ${global.rpgshop.emoticon(reward)}\n`
 }
 
-/*conn.sendHydrated(m.chat, `*${premium ? '🎟️ Recompensa Premium' : '🆓 Recompensa Gratis'}*\n*${minar}*\n*${xp} ${global.rpgshop.emoticon('exp')}*`,`🍁 𝗕 𝗢 𝗡 𝗢\n` + texto + `\n\n🎟️ 𝗣 𝗥 𝗘 𝗠 𝗜 𝗨 𝗠 ⇢ ${premium ? '✅' : '❌'}\n${wm}`, pp, md, '𝙂𝙖𝙩𝙖𝘽𝙤𝙩-𝙈𝘿', null, null, [
-['𝙈𝙞𝙣𝙖𝙧 𝘿𝙞𝙖𝙢𝙖𝙣𝙩𝙚𝙨 💎', `.minar3`],
-['𝙈𝙞𝙣𝙖𝙧 𝙂𝙖𝙩𝙖𝘾𝙤𝙞𝙣𝙨 🐈', `.minar2`],
-['𝙑𝙤𝙡𝙫𝙚𝙧 𝙖𝙡 𝙈𝙚𝙣𝙪́ | 𝘽𝙖𝙘𝙠 𝙩𝙤 𝙈𝙚𝙣𝙪 ☘️', `.menu`]
-], m,)*/
-await conn.reply(m.chat, `*${minar} ${xp} XP*`, fkontak, m)
+let hasil = `*${premium ? '🎟️ مكافأة مـمـيـزة (VIP)' : '🆓 مكافأة مـجـانـيـة'}*\n*${minar}*\n*${premium ? exppremium : xp} ${global.rpgshop.emoticon('exp')}*\n\n🎁 🎁 𝗕 𝗢 𝗡 𝗨 𝗦 🎁 🎁\n${texto}\n\n🎟️ المميز ⇢ ${premium ? '✅' : '❌'}\n*GOKU BLACK BOT MD*`
+
+await conn.reply(m.chat, hasil, m)
 user.lastmiming = new Date() * 1
 }
+
 handler.help = ['minar']
 handler.tags = ['xp']
-handler.command = ['minar', 'miming', 'mine', 'minarxp', 'minarexp', 'minarexperiencia']
-handler.fail = null
-handler.exp = 0
+handler.command = ['minar', 'تعدين', 'تعدين_خبرة', 'mine', 'minarxp']
+handler.register = true
+
 export default handler
 
 function msToTime(duration) {
-var milliseconds = parseInt((duration % 1000) / 100),
-seconds = Math.floor((duration / 1000) % 60),
+var seconds = Math.floor((duration / 1000) % 60),
 minutes = Math.floor((duration / (1000 * 60)) % 60),
 hours = Math.floor((duration / (1000 * 60 * 60)) % 24)
 
@@ -87,7 +80,7 @@ hours = hours < 10 ? '0' + hours : hours
 minutes = minutes < 10 ? '0' + minutes : minutes
 seconds = seconds < 10 ? '0' + seconds : seconds
 
-return minutes + ' m y ' + seconds + ' s '
+return minutes + ' دقيقة و ' + seconds + ' ثانية '
 }
 
 function pickRandom(list) {

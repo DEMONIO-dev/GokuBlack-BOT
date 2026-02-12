@@ -1,11 +1,22 @@
 let handler = async (m, {conn}) => {
-const pp = (await conn.profilePictureUrl(m.chat, 'image').catch((_) => null)) || './src/grupos.jpg'
+try {
+    // إبطال الرابط القديم وتوليد رابط جديد
+    let res = await conn.groupRevokeInvite(m.chat)
+    let link = 'https://chat.whatsapp.com/' + res
 
-let res = await conn.groupRevokeInvite(m.chat)
-conn.reply(m.chat, lenguajeGB.smsRestGp(), +'\n\n*https://chat.whatsapp.com/' + res + '*', fkontak, m)
+    // إرسال الرد مع الرابط الجديد
+    await conn.reply(m.chat, `✅ *تم تغيير رابط المجموعة بنجاح:*\n\n🔗 *الرابط الجديد:*\n${link}`, m)
+
+} catch (e) {
+    console.log(e)
+    await conn.reply(m.chat, `❌ *فشل إعادة تعيين الرابط:*\nتأكد أن البوت مشرف في المجموعة.`, m)
 }
-//conn.sendButton(m.chat, wm, lenguajeGB.smsRestGp() + '\n\n*https://chat.whatsapp.com/' + res + '*', pp, [[lenguajeGB.smsConMenu(), `/menu`]], fkontak, m)}
-handler.command = ['nuevolink', 'nuevoenlace', 'revoke', 'resetlink']
+}
+
+handler.help = ['revoke']
+handler.tags = ['group']
+// إضافة "رابط_جديد" و "تغيير_الرابط" كأوامر عربية
+handler.command = ['nuevolink', 'nuevoenlace', 'revoke', 'resetlink', 'رابط_جديد', 'تغيير_الرابط', 'تجديد']
 handler.group = true
 handler.admin = true
 handler.botAdmin = true

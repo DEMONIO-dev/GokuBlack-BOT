@@ -22,8 +22,8 @@ for (const file of await fs.readdir(sessionPath)) {
 if (file.includes(uniqid)) {
 await fs.unlink(path.join(sessionPath, file))
 console.log(
-`${chalk.yellow.bold('[ ⚠️ Archivo Eliminado ]')} ${chalk.greenBright(`'${file}'`)}\n` +
-`${chalk.blue('(Session PreKey)')} ${chalk.redBright('que provoca el "undefined" en el chat')}`
+`${chalk.yellow.bold('[ ⚠️ ملف محذوف ]')} ${chalk.greenBright(`'${file}'`)}\n` +
+`${chalk.blue('(Session PreKey)')} تم حذفه لتجنب التعليق في الشات`
 )
 }
 }
@@ -57,9 +57,10 @@ m.chat,
 await this.sendMessage(m.chat, {text: lenguajeGB['smsAvisoIIG']() + mid.smsAutodetec6(m), mentions: [m.sender]}, {quoted: fkontak})
 } else if (chat.welcome && m.messageStubType == 27 && this.user.jid != global.conn.user.jid) {
 let subject = groupMetadata.subject
-let descs = groupMetadata.desc || '😻 𝗦𝘂𝗽𝗲𝗿 𝗚𝗮𝘁𝗮𝗕𝗼𝘁-𝗠𝗗 😻'
+let descs = groupMetadata.desc || 'مرحباً بك في مجموعتنا!'
 let userName = `${m.messageStubParameters[0].split`@`[0]}`
-let defaultWelcome = `*╭┈⊰* ${subject} *⊰┈ ✦*\n*┊✨ BIENVENIDO(A)!!*\n┊💖 @${userName}\n┊📄 *LEA LA DESCRIPCIÓN DEL GRUPO*\n*╰┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈ ✦*\n${descs}`
+// تعريب رسالة الترحيب الافتراضية
+let defaultWelcome = `*╭┈⊰* ${subject} *⊰┈ ✦*\n*┊✨ أهلاً بك يا بطل !!*\n┊💖 @${userName}\n┊📄 *يرجى قراءة الوصف!*\n*╰┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈ ✦*\n${descs}`
 let textWel = chat.sWelcome
 ? chat.sWelcome
 .replace(/@user/g, `@${userName}`)
@@ -79,10 +80,10 @@ externalAdReply: {
 showAdAttribution: true,
 renderLargerThumbnail: true,
 thumbnailUrl: pp,
-title: [wm, '😻 𝗦𝘂𝗽𝗲𝗿 ' + gt + ' 😻', '🌟 centergatabot.gmail.com'].getRandom(),
+title: [wm, '🥊 𝗦𝘂𝗽𝗲𝗿 ' + gt + ' 🥊', '🔥 GOKU BLACK POWER'].getRandom(),
 containsAutoReply: true,
 mediaType: 1,
-sourceUrl: [canal1, canal2, canal3, canal4, yt, grupo1, grupo2, grupo_collab1, grupo_collab2, grupo_collab3, md].getRandom()
+sourceUrl: [canal1, md].getRandom()
 }
 }
 },
@@ -91,7 +92,8 @@ sourceUrl: [canal1, canal2, canal3, canal4, yt, grupo1, grupo2, grupo_collab1, g
 } else if (chat.welcome && (m.messageStubType == 28 || m.messageStubType == 32) && this.user.jid != global.conn.user.jid) {
 let subject = groupMetadata.subject
 let userName = `${m.messageStubParameters[0].split`@`[0]}`
-let defaultBye = `*╭┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈⊰*\n┊ @${userName}\n┊ *NO LE SABE AL GRUPO, CHAO!!* 😎\n*╰┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈⊰*`
+// تعريب رسالة الوداع الافتراضية
+let defaultBye = `*╭┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈⊰*\n┊ @${userName}\n┊ *غادر المجموعة، مع السلامة!* 😎\n*╰┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈⊰*`
 let textBye = chat.sBye ? chat.sBye.replace(/@user/g, `@${userName}`).replace(/@group/g, subject) : defaultBye
 await this.sendMessage(
 m.chat,
@@ -105,10 +107,10 @@ externalAdReply: {
 showAdAttribution: true,
 renderLargerThumbnail: true,
 thumbnailUrl: pp,
-title: [wm, '😻 𝗦𝘂𝗽𝗲𝗿 ' + gt + ' 😻', '🌟 centergatabot.gmail.com'].getRandom(),
+title: [wm, '🥊 𝗦𝘂𝗽𝗲𝗿 ' + gt + ' 🥊', '👋 وداعاً'].getRandom(),
 containsAutoReply: true,
 mediaType: 1,
-sourceUrl: [canal1, canal2, canal3, canal4, yt, grupo1, grupo2, grupo_collab1, grupo_collab2, grupo_collab3, md].getRandom()
+sourceUrl: [canal1, md].getRandom()
 }
 }
 },
@@ -131,31 +133,30 @@ await this.sendMessage(m.chat, {text: lenguajeGB['smsAvisoIIG']() + mid.smsAutod
 } else if (chat.detect && m.messageStubType === 172 && m.messageStubParameters.length > 0) {
 const rawUser = m.messageStubParameters[0]
 const users = rawUser.split('@')[0]
-const prefijosProhibidos = ['91', '92', '222', '93', '265', '61', '62', '966', '229', '40', '49', '20', '963', '967', '234', '210', '212']
+// أرقام الدول المحظورة تلقائياً
+const prefijosProhibidos = ['91', '92', '222', '93', '265', '61', '62', '966', '229', '40', '49', '20', '963', '967', '234', '210']
 const usersConPrefijo = users.startsWith('+') ? users : `+${users}`
 
 if (chat.antifake && isBotAdmin) {
 if (prefijosProhibidos.some((prefijo) => usersConPrefijo.startsWith(prefijo))) {
 try {
 await conn.groupRequestParticipantsUpdate(m.chat, [rawUser], 'reject')
-console.log(`Solicitud de ingreso de ${usersConPrefijo} rechazada automáticamente por tener un prefijo prohibido.`)
+console.log(`تم رفض دخول ${usersConPrefijo} تلقائياً بسبب الرقم الوهمي.`)
 } catch (error) {
-console.error(`Error al rechazar la solicitud de ${usersConPrefijo}:`, error)
+console.error(`خطأ في الرفض:`, error)
 }
 } else {
 try {
 await conn.groupRequestParticipantsUpdate(m.chat, [rawUser], 'approve')
-console.log(`Solicitud de ingreso de ${usersConPrefijo} aprobada automáticamente.`)
 } catch (error) {
-console.error(`Error al aprobar la solicitud de ${usersConPrefijo}:`, error)
+console.error(`خطأ في القبول:`, error)
 }
 }
 } else {
 try {
 await conn.groupRequestParticipantsUpdate(m.chat, [rawUser], 'approve')
-console.log(`Solicitud de ingreso de ${usersConPrefijo} aprobada automáticamente ya que #antifake está desactivado.`)
 } catch (error) {
-console.error(`Error al aprobar la solicitud de ${usersConPrefijo}:`, error)
+console.error(`خطأ في القبول:`, error)
 }
 }
 return

@@ -1,29 +1,51 @@
-//By https://github.com/DIEGO-OFC
-
+// تم التعديل بواسطة GOKU BLACK BOT MD
 import jimp from 'jimp'
 import uploadImage from '../lib/uploadImage.js'
-import uploadFile from '../lib/uploadFile.js'
 
-let handler = async (m, {conn, usedPrefix}) => {
-let q = m.quoted ? m.quoted : m
-let mime = (q.msg || q).mimetype || ''
-if (!mime) throw '*[❕] POR FAVOR RESPONDE A UNA IMAGEN*'
+let handler = async (m, {conn, usedPrefix, command}) => {
+    let q = m.quoted ? m.quoted : m
+    let mime = (q.msg || q).mimetype || ''
+    
+    // التحقق من وجود صورة
+    if (!mime) throw `*⚠️ يا DEMONIO، يرجى الرد على صورة لفحص دقتها.*`
 
-let media = await q.download()
-let isMedia = /image\/(png|jpe?g|gif)|video\/mp4/.test(mime)
-let link = await (isMedia ? uploadImage : uploadImage)(media)
+    // إظهار رد فعل الانتظار
+    m.react('🔍')
 
-let source = await jimp.read(await link)
-let height = await source.getHeight()
-let width = await source.getWidth()
+    try {
+        let media = await q.download()
+        let isMedia = /image\/(png|jpe?g|gif)/.test(mime)
+        if (!isMedia) throw '*❌ هذا النوع من الملفات غير مدعوم، يرجى إرسال صورة.*'
 
-m.reply(`_*RESOLUTION :*_ ${width} x ${height}
-> Ancho : ${width}
-> Altura : ${height}
-> Link: ${link}`)
+        // رفع الصورة للحصول على رابط مباشر ومعالجة الأبعاد
+        let link = await uploadImage(media)
+        let source = await jimp.read(link)
+        let height = source.getHeight()
+        let width = source.getWidth()
+
+        let format = `
+*📊 فحص دقة الصورة 📊*
+
+*📏 الأبعاد:* ${width} x ${height}
+*↔️ العرض:* ${width} بكسل
+*↕️ الارتفاع:* ${height} بكسل
+
+*🔗 رابط الصورة:*
+${link}
+
+> *GOKU BLACK BOT MD*`.trim()
+
+        m.reply(format)
+
+    } catch (e) {
+        console.error(e)
+        m.reply('❌ *خطأ:* فشل معالجة الصورة. تأكد من إرسال ملف صالح.')
+    }
 }
-handler.help = ['cekresolution <reply | caption>', 'cekreso <reply | caption>']
-handler.tags = ['tool']
-handler.command = /^(cekreso(lution)?|calidadimg|qualityimg)$/i
+
+handler.help = ['cekresolution']
+handler.tags = ['tools']
+// إضافة "دقة" و "جودة" كأوامر عربية
+handler.command = /^(cekreso(lution)?|calidadimg|qualityimg|دقة|جودة|ابعاد)$/i
 
 export default handler

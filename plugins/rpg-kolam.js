@@ -1,56 +1,50 @@
 import fetch from 'node-fetch'
 let {MessageType} = (await import(global.baileys)).default
+
 let handler = async (m, {conn}) => {
 let name = global.db.data.users[m.sender].name
-let level = global.db.data.users[m.sender].level
-let exp = global.db.data.users[m.sender].exp
-let paus = global.db.data.users[m.sender].paus
-let kepiting = global.db.data.users[m.sender].kepiting
-let gurita = global.db.data.users[m.sender].gurita
-let cumi = global.db.data.users[m.sender].cumi
-let buntal = global.db.data.users[m.sender].buntal
-let dory = global.db.data.users[m.sender].dory
-let lumba = global.db.data.users[m.sender].lumba
-let lobster = global.db.data.users[m.sender].lobster
-let hiu = global.db.data.users[m.sender].hiu
-let udang = global.db.data.users[m.sender].udang
-let ikan = global.db.data.users[m.sender].ikan
-let orca = global.db.data.users[m.sender].orca
-//let wm = global.wm
+let user = global.db.data.users[m.sender]
+
+// جلب متغيرات الأسماك من قاعدة البيانات
+let { paus, kepiting, gurita, cumi, buntal, dory, lumba, lobster, hiu, udang, ikan, orca } = user
+
 let pp = gataMenu.getRandom()
-let peces = `🌊🌊 𝗣𝗜𝗦𝗖𝗜𝗡𝗔 𝗗𝗘 𝗣𝗘𝗖𝗘𝗦 🌊🌊
-👤» *${name}*
+let peces = `🌊🌊 *حوض الأسماك الخاص بك* 🌊🌊
+👤 *اللاعب:* ${name}
 
 ╭━━━━━━━━━⬣ 
-┃ *𝗣𝗜𝗦𝗖𝗜𝗡𝗔 𝗗𝗘 𝗣𝗘𝗖𝗘𝗦 : 𝗙𝗜𝗦𝗛 𝗣𝗢𝗢𝗟*
+┃ *🎏 قائمة الأسماك والمخلوقات*
 ┃ *╸╸╸╸╸╸╸╸╸╸╸╸╸╸*
-┃ 🦈 *Tiburón : Shark » ${hiu}*
-┃ 🐟 *Pez : Fish » ${ikan}*
-┃ 🐠 *Dory : Surgeonfish » ${dory}*
-┃ 🐋 *Orca : Killer whale » ${orca}*
-┃ 🐳 *Ballena : Whale » ${paus}*
-┃ 🦑 *Calamar : Squid » ${cumi}*
-┃ 🐙 *Pulpo : Octopus » ${gurita}*
-┃ 🐡 *Pez Globo : Blowfish » ${buntal}*
-┃ 🦐 *Camarón : Shrimp » ${udang}*
-┃ 🐬 *Delfín : Dolphin » ${lumba}*
-┃ 🦞 *Langosta : Lobster » ${lobster}*
-┃ 🦀 *Cangrejo : Crab » ${kepiting}*
+┃ 🦈 *القرش (Shark) » ${hiu}*
+┃ 🐟 *سمك عادي (Fish) » ${ikan}*
+┃ 🐠 *سمكة دوري (Dory) » ${dory}*
+┃ 🐋 *الأوركا (Orca) » ${orca}*
+┃ 🐳 *الحوت (Whale) » ${paus}*
+┃ 🦑 *الحبار (Squid) » ${cumi}*
+┃ 🐙 *الأخطبوط (Octopus) » ${gurita}*
+┃ 🐡 *السمك المنفوخ » ${buntal}*
+┃ 🦐 *الروبيان (Shrimp) » ${udang}*
+┃ 🐬 *الدلفين (Dolphin) » ${lumba}*
+┃ 🦞 *الاستاكوزا (Lobster) » ${lobster}*
+┃ 🦀 *السرطان (Crab) » ${kepiting}*
 ╰━━━━━━━━━⬣
-🎏 *Total: ${paus + kepiting + gurita + cumi + buntal + dory + lumba + lobster + hiu + udang + ikan + orca}*`.trim()
+🎏 *الإجمالي: ${paus + kepiting + gurita + cumi + buntal + dory + lumba + lobster + hiu + udang + ikan + orca} قطعة*
+
+*GOKU BLACK BOT MD*`.trim()
+
 conn.sendMessage(
 m.chat,
 {image: {url: pp}, caption: peces, mentions: conn.parseMention(peces)},
-{quoted: m, ephemeralExpiration: 24 * 60 * 100, disappearingMessagesInChat: 24 * 60 * 100}
+{quoted: m, ephemeralExpiration: 24 * 60 * 100}
 )
-//await conn.sendButton(m.chat, wm, peces, img5, [['𝙑𝙤𝙡𝙫𝙚𝙧 𝙖𝙡 𝙈𝙚𝙣𝙪́ | 𝘽𝙖𝙘𝙠 𝙩𝙤 𝙈𝙚𝙣𝙪 ☘️', '/menu']], m, dos.getRandom())
-//conn.sendButton(m.chat, peces, `${wm}`, [['Pasar', '#pasar']], m)
 }
-handler.help = ['kotakikan', 'kolam', 'kolamikan']
+
+handler.help = ['piscina']
 handler.tags = ['rpg']
-handler.command = /^(picina|piscina|peces|kotak(ikan)?|kolam(ikan)?)$/i
-export default handler
+handler.command = /^(picina|piscina|peces|أسماك|اسماك|حوض|الأسماك)$/i
 handler.register = true
+
+export default handler
 
 const more = String.fromCharCode(8206)
 const readMore = more.repeat(4001)

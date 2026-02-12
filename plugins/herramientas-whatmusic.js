@@ -1,39 +1,62 @@
 import fs from 'fs'
 import acrcloud from 'acrcloud'
+
 let acr = new acrcloud({
-host: 'identify-eu-west-1.acrcloud.com',
-access_key: 'c33c767d683f78bd17d4bd4991955d81',
-access_secret: 'bvgaIAEtADBTbLwiPGYlxupWqkNGIjT7J9Ag2vIu'
+    host: 'identify-eu-west-1.acrcloud.com',
+    access_key: 'c33c767d683f78bd17d4bd4991955d81',
+    access_secret: 'bvgaIAEtADBTbLwiPGYlxupWqkNGIjT7J9Ag2vIu'
 })
 
-let handler = async (m) => {
-let q = m.quoted ? m.quoted : m
-let mime = (q.msg || q).mimetype || ''
-if (/audio|video/.test(mime)) {
-if ((q.msg || q).seconds > 20)
-return m.reply(
-'╰⊱⚠️⊱ *𝘼𝘿𝙑𝙀𝙍𝙏𝙀𝙉𝘾𝙄𝘼 | 𝙒𝘼𝙍𝙉𝙄𝙉𝙂* ⊱⚠️⊱╮\n\nEl archivo que carga es demasiado grande, le sugerimos que corte el archivo grande a un archivo más pequeño, 10-20 segundos Los datos de audio son suficientes para identificar'
-)
-await conn.reply(m.chat, wait, m)
-let media = await q.download()
-let ext = mime.split('/')[1]
-fs.writeFileSync(`./tmp/${m.sender}.${ext}`, media)
-let res = await acr.identify(fs.readFileSync(`./tmp/${m.sender}.${ext}`))
-let {code, msg} = res.status
-if (code !== 0) throw msg
-let {title, artists, album, genres, release_date} = res.metadata.music[0]
-let txt = `
-𝙍𝙀𝙎𝙐𝙇𝙏𝘼𝘿𝙊 𝘿𝙀 𝙇𝘼 𝘽𝙐𝙎𝙌𝙐𝙀𝘿𝘼𝙎 
+let handler = async (m, { conn, usedPrefix, command }) => {
+    let q = m.quoted ? m.quoted : m
+    let mime = (q.msg || q).mimetype || ''
 
-• 📌 𝙏𝙄𝙏𝙐𝙇𝙊: ${title}
-• 👨‍🎤 𝘼𝙍𝙏𝙄𝙎𝙏𝘼: ${artists !== undefined ? artists.map((v) => v.name).join(', ') : 'No encontrado'}
-• 💾 𝘼𝙇𝘽𝙐𝙈: ${album.name || 'No encontrado'}
-• 🌐 𝙂𝙀𝙉𝙀𝙍𝙊: ${genres !== undefined ? genres.map((v) => v.name).join(', ') : 'No encontrado'}
-• 📆 𝙁𝙀𝘾𝙃𝘼 𝘿𝙀 𝙇𝘼𝙉𝙕𝘼𝙈𝙄𝙀𝙉𝙏𝙊: ${release_date || 'No encontrado'}
-`.trim()
-fs.unlinkSync(`./tmp/${m.sender}.${ext}`)
-m.reply(txt)
-} else throw '╰⊱❗️⊱ *𝙇𝙊 𝙐𝙎𝙊́ 𝙈𝘼𝙇 | 𝙐𝙎𝙀𝘿 𝙄𝙏 𝙒𝙍𝙊𝙉𝙂* ⊱❗️⊱╮\n\n𝙍𝙀𝙎𝙋𝙊𝙉𝘿𝘼 𝘼 𝙐𝙉 𝘼𝙐𝘿𝙄𝙊 𝙊 𝙑𝙄𝘿𝙀𝙊'
+    if (/audio|video/.test(mime)) {
+        // التحقق من مدة المقطع (يفضل أن يكون قصير للتعرف السريع)
+        if ((q.msg || q).seconds > 20)
+            return m.reply(`*⚠️ تنبيه:* الملف كبير جداً! يرجى إرسال مقطع مدته بين 10 إلى 20 ثانية فقط ليتمكن النظام من التعرف على الموسيقى بدقة.`)
+
+        await m.react('🔍')
+        await conn.reply(m.chat, '*⏳ جاري البحث عن اسم الأغنية...*', m)
+
+        let media = await q.download()
+        let ext = mime.split('/')[1]
+        let filePath = `./tmp/${m.sender}.${ext}`
+        
+        fs.writeFileSync(filePath, media)
+        let res = await acr.identify(fs.readFileSync(filePath))
+        let { code, msg } = res.status
+
+        if (code !== 0) {
+            fs.unlinkSync(filePath)
+            throw `*❌ لم يتم التعرف:* ${msg}`
+        }
+
+        let { title, artists, album, genres, release_date } = res.metadata.music[0]
+        
+        let txt = `
+🌑 *نتائج البحث عن الموسيقى* 🌑
+
+• 📌 *العنوان:* ${title}
+• 👨‍🎤 *الفنان:* ${artists !== undefined ? artists.map((v) => v.name).join(', ') : 'غير معروف'}
+• 💾 *الألبوم:* ${album.name || 'غير معروف'}
+• 🌐 *النوع:* ${genres !== undefined ? genres.map((v) => v.name).join(', ') : 'غير معروف'}
+• 📆 *تاريخ الإصدار:* ${release_date || 'غير معروف'}
+
+> *GOKU BLACK BOT MD*`.trim()
+
+        fs.unlinkSync(filePath)
+        m.reply(txt)
+        await m.react('✅')
+
+    } else {
+        throw `*⚠️ خطأ في الاستخدام:* يرجى الرد على (صوت) أو (فيديو) باستخدام الأمر لكي أتمكن من معرفة اسم الأغنية.\n\n*مثال:* قم بالرد على المقطع واكتب: *${usedPrefix + command}*`
+    }
 }
-handler.command = /^quemusica|quemusicaes|whatmusic$/i
+
+handler.help = ['whatmusic', 'quemusica']
+handler.tags = ['tools']
+// إضافة أوامر عربية: "اغنيه"، "من_المغني"
+handler.command = /^quemusica|quemusicaes|whatmusic|اغنيه|من_المغني$/i
+
 export default handler

@@ -1,65 +1,47 @@
 import translate from '@vitalets/google-translate-api'
 import { Anime } from '@shineiichijo/marika'
 const client = new Anime()
+
 const handler = async (m, {conn, text, command, usedPrefix}) => {
-if (!text) return m.reply(`${lenguajeGB['smsAvisoMG']()} ${mid.smsMalused2}`)
+if (!text) return m.reply(`*⚠️ يرجى إدخال اسم الأنمي الذي تريد البحث عنه.*\n\n*مثال:*\n${usedPrefix + command} One Piece`)
+
 try {
+// البحث عن الأنمي وجلب أول نتيجة
 const anime = await client.searchAnime(text)
 const result = anime.data[0]
-const resultes = await translate(`${result.background}`, {to: 'es', autoCorrect: true})
-const resultes2 = await translate(`${result.synopsis}`, {to: 'es', autoCorrect: true})
-const AnimeInfo = ` ${mid.smsYT1}
-❣ ${result.title}
-┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈   
- ${mid.buscador2}
-❣ ${result.episodes}
-┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈ 
- ${mid.buscador3}
-❣ ${result.source.toUpperCase()}
-┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈ 
- ${mid.buscador4}
-❣ ${result.aired.from}
-┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈ 
- ${mid.buscador5}
-❣ ${result.popularity}
-┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈ 
- ${mid.buscador6}
-❣ ${result.favorites}
-┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈ 
- ${mid.smsYT5}
-❣ ${result.duration}
-┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈ 
- ${mid.buscador7}
-❣ ${result.rating}
-┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈ 
- ${mid.buscador8}
-❣ ${result.trailer.url}
-┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈ 
- ${mid.smsYT4}
-❣ ${result.url}`
-conn.sendButton(
-m.chat,
-AnimeInfo,
-null,
-result.images.jpg.image_url,
-[
-['𝙈𝙚𝙣𝙪 𝘽𝙪𝙨𝙦𝙪𝙚𝙙𝙖𝙨 | 𝙎𝙚𝙖𝙧𝙘𝙝𝙚𝙨 🔎', '#buscarmenu'],
-['𝙈𝙚𝙣𝙪 𝘾𝙤𝙢𝙥𝙡𝙚𝙩𝙤 | 𝙁𝙪𝙡𝙡 𝙈𝙚𝙣𝙪 ✨', '.allmenu'],
-['𝙑𝙤𝙡𝙫𝙚𝙧 𝙖𝙡 𝙈𝙚𝙣𝙪́ | 𝘽𝙖𝙘𝙠 𝙩𝙤 𝙈𝙚𝙣𝙪 ☘️', '/menu']
-],
-null,
-[['𝙄𝙣𝙨𝙩𝙖𝙜𝙧𝙖𝙢', ig]],
-m
-)
-//conn.sendFile(m.chat, result.images.jpg.image_url, 'error.jpg', AnimeInfo, fkontak, false, { contextInfo: {externalAdReply :{ mediaUrl: null, mediaType: 1, description: null, title: gt, body: ' 😻 𝗦𝘂𝗽𝗲𝗿 𝗚𝗮𝘁𝗮𝗕𝗼𝘁-𝗠𝗗 - 𝗪𝗵𝗮𝘁𝘀𝗔𝗽𝗽 ', previewType: 0, thumbnail: gataImg, sourceUrl: accountsgb }}})
-//conn.sendFile(m.chat, result.images.jpg.image_url, 'error.jpg', AnimeInfo, fkontak);
+
+// ترجمة الخلفية والقصة إلى العربية بدلاً من الإسبانية
+const resultes = await translate(`${result.background}`, {to: 'ar', autoCorrect: true})
+const resultes2 = await translate(`${result.synopsis}`, {to: 'ar', autoCorrect: true})
+
+const AnimeInfo = `🥊 *GOKU BLACK ANIME SEARCH* 🥊
+   
+✨ *العنوان:* ${result.title}
+📺 *الحلقات:* ${result.episodes}
+🎥 *النوع:* ${result.source.toUpperCase()}
+📅 *تاريخ العرض:* ${result.aired.from}
+🌟 *الشعبية:* ${result.popularity}
+❤️ *المفضلات:* ${result.favorites}
+⏱️ *المدة:* ${result.duration}
+🔞 *التقييم:* ${result.rating}
+
+📝 *قصة الأنمي:* ${resultes2.text}
+
+🔗 *رابط التريلر:* ${result.trailer.url}
+🌐 *رابط MyAnimeList:* ${result.url}
+
+🚀 *بواسطة: DEMONIO*`
+
+// إرسال صورة الأنمي مع المعلومات
+await conn.sendFile(m.chat, result.images.jpg.image_url, 'anime.jpg', AnimeInfo, m)
+
 } catch (e) {
-await conn.reply(m.chat, `${lenguajeGB['smsMalError3']()}#report ${lenguajeGB['smsMensError2']()} ${usedPrefix + command}\n\n${wm}`, fkontak, m)
-console.log(`❗❗ ${lenguajeGB['smsMensError2']()} ${usedPrefix + command} ❗❗`)
+await m.reply(`*❌ عذراً، لم يتم العثور على نتائج لهذا الأنمي أو حدث خطأ في النظام.*`)
+console.log(`❗❗ خطأ في أمر الأنمي: ${usedPrefix + command} ❗❗`)
 console.log(e)
 }
 }
-handler.command = /^(anime|animeinfo)$/i
-//handler.level = 2
-//handler.register = true
+
+handler.command = /^(anime|animeinfo|انمي)$/i
+
 export default handler

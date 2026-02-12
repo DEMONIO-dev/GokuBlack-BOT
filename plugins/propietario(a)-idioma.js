@@ -1,116 +1,54 @@
 import translate from '@vitalets/google-translate-api'
-import * as fs from 'fs'
 import { ar, en, es, id, pt } from '../lib/idiomas/total-idiomas.js'
 
-let handler = async (m, {conn, args, usedPrefix, command}) => {
-let fkontak = {
-key: {participants: '0@s.whatsapp.net', remoteJid: 'status@broadcast', fromMe: false, id: 'Halo'},
-message: {
-contactMessage: {
-vcard: `BEGIN:VCARD\nVERSION:3.0\nN:Sy;Bot;;;\nFN:y\nitem1.TEL;waid=${m.sender.split('@')[0]}:${m.sender.split('@')[0]}\nitem1.X-ABLabel:Ponsel\nEND:VCARD`
-}
-},
-participant: '0@s.whatsapp.net'
+let handler = async (m, { conn, args, usedPrefix, command }) => {
+    let fkontak = {
+        key: { participants: '0@s.whatsapp.net', remoteJid: 'status@broadcast', fromMe: false, id: 'Halo' },
+        message: {
+            contactMessage: {
+                vcard: `BEGIN:VCARD\nVERSION:3.0\nN:Sy;Bot;;;\nFN:y\nitem1.TEL;waid=${m.sender.split('@')[0]}:${m.sender.split('@')[0]}\nitem1.X-ABLabel:Ponsel\nEND:VCARD`
+            }
+        },
+        participant: '0@s.whatsapp.net'
+    }
+
+    try {
+        // إذا قام المستخدم باختيار لغة معينة
+        if (args[0]) {
+            let newLang = args[0].toLowerCase()
+            let langMap = { 'ar': ar, 'en': en, 'es': es, 'id': id, 'pt': pt }
+            let langNames = { 'ar': 'العربية', 'en': 'English', 'es': 'Español', 'id': 'Bahasa Indonesia', 'pt': 'Português' }
+
+            if (langMap[newLang]) {
+                global.lenguajeGB = langMap[newLang]
+                let successMsg = await translate(`تم تغيير لغة البوت بنجاح إلى:`, { to: newLang, autoCorrect: true })
+                
+                return await conn.reply(m.chat, `*✅ ${successMsg.text} ${langNames[newLang]}*\n\n*ملاحظة:* التغيير يشمل نصوص الرسائل فقط، الأوامر ستبقى كما هي.`, fkontak)
+            }
+        }
+
+        // عرض قائمة اللغات المتاحة إذا لم يتم اختيار لغة
+        let menuText = `🌎 *إعدادات اللغة - GOKU BLACK BOT MD*\n\n`
+        menuText += `يرجى اختيار اللغة التي تريد أن يتحدث بها البوت:\n\n`
+        menuText += `✦ \`${usedPrefix + command} ar\` -> (العربية) 🇸🇦\n`
+        menuText += `✦ \`${usedPrefix + command} en\` -> (English) 🇺🇸\n`
+        menuText += `✦ \`${usedPrefix + command} es\` -> (Español) 🇪🇸\n`
+        menuText += `✦ \`${usedPrefix + command} pt\` -> (Português) 🇧🇷\n`
+        menuText += `✦ \`${usedPrefix + command} id\` -> (Indonesia) 🇮🇩\n\n`
+        menuText += `*DEMONIO*`
+
+        await conn.reply(m.chat, menuText, fkontak)
+
+    } catch (e) {
+        console.error(e)
+        await m.reply(`*❌ خطأ: لم ينجح تغيير اللغة. يرجى المحاولة لاحقاً.*`)
+    }
 }
 
-let texto = '*Idioma de GataBot cambiado Correctamente:* '
-let texto2 = '*Seleccione el idioma para GataBot*'
-let texto3 = '*Los Comandos no cambiaran de Idioma, solo el contenido del Mensaje*'
-let idioma = await translate(`${texto}`, {to: args[0], autoCorrect: true})
-let idioma2 = await translate(`${texto2}`, {to: lenguajeGB.lenguaje(), autoCorrect: true})
-let idioma3 = await translate(`${texto3}`, {to: lenguajeGB.lenguaje(), autoCorrect: true})
-
-try {
-if (args[0] == 'es') {
-global.lenguajeGB = es
-await conn.sendButton(
-m.chat,
-lenguajeGB['smsAvisoEG']() + idioma.text + '\n' + 'დ ```Español```',
-wm,
-null,
-[['☘️ 𝗠 𝗘 𝗡 𝗨', `${usedPrefix}menu`]],
-fkontak,
-m
-)
-} else if (args[0] == 'en') {
-global.lenguajeGB = en
-await conn.sendButton(
-m.chat,
-lenguajeGB['smsAvisoEG']() + idioma.text + '\n' + 'დ ```English```',
-wm,
-null,
-[['☘️ 𝗠 𝗘 𝗡 𝗨', `${usedPrefix}menu`]],
-fkontak,
-m
-)
-} else if (args[0] == 'id') {
-global.lenguajeGB = id
-await conn.sendButton(
-m.chat,
-lenguajeGB['smsAvisoEG']() + idioma.text + '\n' + 'დ ```Bahasa Indonesia```',
-wm,
-null,
-[['☘️ 𝗠 𝗘 𝗡 𝗨', `${usedPrefix}menu`]],
-fkontak,
-m
-)
-} else if (args[0] == 'ar') {
-global.lenguajeGB = ar
-await conn.sendButton(
-m.chat,
-lenguajeGB['smsAvisoEG']() + idioma.text + '\n' + 'დ ```عرب```',
-wm,
-null,
-[['☘️ 𝗠 𝗘 𝗡 𝗨', `${usedPrefix}menu`]],
-fkontak,
-m
-)
-} else if (args[0] == 'pt') {
-global.lenguajeGB = pt
-await conn.sendButton(
-m.chat,
-lenguajeGB['smsAvisoEG']() + idioma.text + '\n' + 'დ ```Português```',
-wm,
-null,
-[['☘️ 𝗠 𝗘 𝗡 𝗨', `${usedPrefix}menu`]],
-fkontak,
-m
-)
-} else {
-const sections = [
-{
-title: '✨ IDIOMAS DISPONIBLES : AVAILABLE LANGUAGES ✨',
-rows: [
-{title: '🌟 Español', rowId: `${usedPrefix + command} es`},
-{title: '🌟 English', rowId: `${usedPrefix + command} en`},
-{title: '🌟 Bahasa Indonesia', rowId: `${usedPrefix + command} id`},
-{title: '🌟 عرب', rowId: `${usedPrefix + command} ar`},
-{title: '🌟 Português', rowId: `${usedPrefix + command} pt`}
-]
-}
-]
-
-const listMessage = {
-text: idioma2.text + '\n\n' + idioma3.text,
-footer:
-`✦ Español = ${usedPrefix + command} es
-✦ English = ${usedPrefix + command} en
-✦ Bahasa Indonesia = ${usedPrefix + command} id
-✦ عرب = ${usedPrefix + command} ar
-✦ Português = ${usedPrefix + command} pt\n\n` + wm,
-title: `${htki} Idioma : Language 🌎`,
-buttonText: 'Seleccionar : Select',
-sections
-}
-await conn.sendMessage(m.chat, listMessage, {quoted: fkontak})
-}
-} catch (e) {
-await m.reply(`${fg}\`\`\`NO SE LOGRÓ CAMBIAR DE IDIOMA, REPORTE ESTE COMANDO ${usedPrefix + command} CON EL COMANDO ${usedPrefix}reporte\`\`\``)
-console.log(e)
-}
-}
-
-handler.command = /^(idioma|languaje|idiomas|languajes|languages)$/i
+handler.help = ['language']
+handler.tags = ['owner']
+// تعريب الأوامر
+handler.command = /^(idioma|language|لغة|اللغة)$/i
 handler.owner = true
 
 export default handler

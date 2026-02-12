@@ -1,18 +1,35 @@
 let handler = async (m, {conn, text, command, usedPrefix}) => {
-if (!text)
-throw `${mg}𝙀𝙏𝙄𝙌𝙐𝙀𝙏𝙀 𝘼 𝘼𝙇𝙂𝙐𝙄𝙀𝙉 𝙋𝘼𝙍𝘼 𝘿𝙀𝙎𝘽𝘼𝙉𝙀𝘼𝙍\n𝙀𝙅𝙀𝙈𝙋𝙇𝙊\n*${usedPrefix + command} @tag*\n\n𝙏𝘼𝙂 𝙎𝙊𝙈𝙀𝙊𝙉𝙀 𝙏𝙊 𝙐𝙉𝘽𝘼𝙉\n𝙀𝙓𝘼𝙈𝙋𝙇𝙀\n*${usedPrefix + command} @tag*`
-let who
-if (m.isGroup) who = m.mentionedJid[0]
-else who = m.chat
-if (!who)
-throw `${mg}𝙀𝙏𝙄𝙌𝙐𝙀𝙏𝙀 𝘼 𝘼𝙇𝙂𝙐𝙄𝙀𝙉 𝙋𝘼𝙍𝘼 𝘿𝙀𝙎𝘽𝘼𝙉𝙀𝘼𝙍\n𝙀𝙅𝙀𝙈𝙋𝙇𝙊\n*${usedPrefix + command} @tag*\n\n𝙏𝘼𝙂 𝙎𝙊𝙈𝙀𝙊𝙉𝙀 𝙏𝙊 𝙐𝙉𝘽𝘼𝙉\n𝙀𝙓𝘼𝙈𝙋𝙇𝙀\n*${usedPrefix + command} @tag*`
-let users = global.db.data.users
-users[who].banned = false
-conn.reply(m.chat, `${eg}𝙀𝙇/𝙇𝘼 𝙐𝙎𝙐𝘼𝙍𝙄𝙊(𝘼) 𝙁𝙐𝙀 𝘿𝙀𝙎𝘽𝘼𝙉𝙀𝘼𝘿𝙊(𝘼) 🤩\n𝙋𝙊𝘿𝙍𝘼 𝙐𝙎𝘼𝙍 𝘼 ${gt}\n\n𝙏𝙃𝙀 𝙐𝙎𝙀𝙍 𝙒𝘼𝙎 𝙐𝙉𝘽𝘼𝙉 🤠\n𝙐𝙎𝙀 𝙂𝙖𝙩𝙖𝘽𝙤𝙩-𝙈𝘿`, m)
+    // تحديد الشخص المراد إلغاء حظره (عن طريق المنشن، الرد، أو الرقم)
+    let who
+    if (m.isGroup) who = m.mentionedJid[0] ? m.mentionedJid[0] : m.quoted ? m.quoted.sender : text ? (text.replace(/[^0-9]/g, '') + '@s.whatsapp.net') : false
+    else who = m.chat
+
+    if (!who) throw `*⚠️ يرجى منشن المستخدم أو الرد على رسالته لإلغاء حظره.*\n\n*مثال:*\n*${usedPrefix + command} @tag*`
+
+    let users = global.db.data.users
+    
+    // التحقق مما إذا كان المستخدم محظوراً بالفعل
+    if (!users[who] || !users[who].banned) {
+        return conn.reply(m.chat, `*✨ هذا المستخدم ليس محظوراً في نظام GOKU BLACK BOT MD.*`, m)
+    }
+
+    // إلغاء الحظر في قاعدة البيانات
+    users[who].banned = false
+
+    let response = `*🤩 تمت العملية بنجاح!*
+    
+*👤 المستخدم:* @${who.split('@')[0]}
+*✅ الحالة:* تم فك الحظر تماماً.
+*⚡ ملاحظة:* يمكنه الآن استخدام جميع أوامر البوت مرة أخرى.`
+
+    conn.reply(m.chat, response, m, { mentions: [who] })
 }
+
 handler.help = ['unbanuser']
 handler.tags = ['owner']
-handler.command = /^unbanuser$/i
+// تعريب الأوامر لتناسب هوية البوت
+handler.command = /^(unbanuser|فك_حظر_المستخدم|إلغاء_حظر)$/i
 handler.group = true
-handler.admin = true
+handler.admin = true // متاح للمشرفين والمطور
+
 export default handler

@@ -1,13 +1,18 @@
 /**
  * @type {import('@whiskeysockets/baileys')}
  */
+// تم التحسين بواسطة DEMONIO لـ GOKU BLACK BOT MD
 const {proto, generateWAMessage, areJidsSameUser} = (await import('@whiskeysockets/baileys')).default
 
 export async function all(m, chatUpdate) {
 if (m.isBaileys || !m.message) return
 
+// التحقق من وجود استجابة من الأزرار أو القوائم أو التدفقات التفاعلية
 const interactiveMsg =
-m.message.buttonsResponseMessage || m.message.templateButtonReplyMessage || m.message.listResponseMessage || m.message.interactiveResponseMessage
+m.message.buttonsResponseMessage || 
+m.message.templateButtonReplyMessage || 
+m.message.listResponseMessage || 
+m.message.interactiveResponseMessage
 
 if (!interactiveMsg) return
 
@@ -21,16 +26,19 @@ id = m.message.templateButtonReplyMessage.selectedId
 } else if (m.message.listResponseMessage) {
 id = m.message.listResponseMessage.singleSelectReply?.selectedRowId
 } else if (m.message.interactiveResponseMessage) {
+// معالجة تدفقات الأزرار الجديدة (Native Flow)
 const paramsJson = m.message.interactiveResponseMessage.nativeFlowResponseMessage?.paramsJson || '{}'
 const params = JSON.parse(paramsJson)
 id = params.id || params.cmd || params.command || null
 }
 } catch (e) {
+console.error('خطأ في معالجة معرف الزر: ', e)
 return
 }
 
 if (!id) return
 
+// استخراج النص الظاهر على الزر (لأغراض التوثيق فقط)
 const text =
 m.message.buttonsResponseMessage?.selectedDisplayText ||
 m.message.templateButtonReplyMessage?.selectedDisplayText ||
@@ -38,8 +46,8 @@ m.message.listResponseMessage?.title ||
 ''
 
 let isIdMessage = false
-let usedPrefix = null
 
+// التحقق مما إذا كان المعرف (ID) يطابق أمراً مسجلاً في إضافات البوت
 for (const name in global.plugins) {
 const plugin = global.plugins[name]
 if (!plugin || plugin.disabled) continue
@@ -82,6 +90,7 @@ if (isIdMessage) break
 
 if (!isIdMessage) return
 
+// محاكاة إرسال الرسالة كأمر نصي لتفعيل الـ Plugin المناسب
 const messages = await generateWAMessage(
 m.chat,
 {text: id, mentions: m.mentionedJid},
@@ -105,5 +114,6 @@ messages: [proto.WebMessageInfo.fromObject(messages)].map((v) => ((v.conn = this
 type: 'append'
 }
 
+// إعادة توجيه الرسالة المصطنعة إلى نظام المعالجة الأساسي
 this.ev.emit('messages.upsert', msg)
 }

@@ -1,17 +1,29 @@
 let handler = async (m, {conn, text, command}) => {
-let id = text ? text : m.chat
-let chat = global.db.data.chats[m.chat]
-chat.welcome = false
-await conn.reply(id, `*${wm} 𝘼𝘽𝘼𝙉𝘿𝙊𝙉𝘼 𝙀𝙇 𝙂𝙍𝙐𝙋𝙊, 𝙁𝙐𝙀 𝙂𝙀𝙉𝙄𝘼𝙇 𝙀𝙎𝙏𝘼𝙍 𝘼𝙌𝙐𝙄 👋*`)
-await conn.groupLeave(id)
-try {
-chat.welcome = true
-} catch (e) {
-await m.reply(`${fg}`)
-return console.log(e)
+   let id = text ? text : m.chat
+   
+   // رسالة الوداع قبل الخروج
+   await conn.reply(id, `*GOKU BLACK BOT MD ُغادر المجموعة...* \n\nلقد كان من الرائع التواجد معكم هنا، وداعاً! 👋`)
+   
+   try {
+      // تنفيذ أمر المغادرة
+      await conn.groupLeave(id)
+      
+      // إعادة ضبط بعض الإعدادات إذا لزم الأمر في قاعدة البيانات
+      if (global.db.data.chats[id]) {
+         global.db.data.chats[id].welcome = true // الحفاظ على إعداد الترحيب للمرات القادمة
+      }
+      
+   } catch (e) {
+      console.error(e)
+      await m.reply(`*❌ حدث خطأ أثناء محاولة الخروج من المجموعة.*`)
+   }
 }
-}
-handler.command = /^(salir|leavegc|salirdelgrupo|leave)$/i
+
+handler.help = ['leavegc']
+handler.tags = ['owner']
+// تعريب الأوامر لتناسب GOKU BLACK BOT MD
+handler.command = /^(salir|leavegc|غادر|اخرج|خروج)$/i
 handler.group = true
-handler.owner = true
+handler.owner = true // خاص بك فقط يا DEMONIO
+
 export default handler

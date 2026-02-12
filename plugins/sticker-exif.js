@@ -1,20 +1,33 @@
-let handler = async (m, {conn, args, usedPrefix, command}) => {
-if (!args[0])
-return m.reply(
-`*⚠️ USAR DE LA SIGUIENTES MANETA\nEJEMPLO:* ${usedPrefix}${command} packname | author\n*Ejemplo:* ${usedPrefix}${command} GataBot | GataDios`
-)
-let text = args.join(' ').split('|')
-let packname = text[0].trim()
-let author = text[1] ? text[1].trim() : ''
-if (!packname) return m.reply('⚠️ DEBES INGRESAR AL MENOS UN PACKNAME')
-global.db.data.users[m.sender].packname = packname
-global.db.data.users[m.sender].author = author
-m.reply(
-`✅ Perfecto, hemos actualizado el *EXIF* de tus stickers, eso significa que cada sticker que vayas a crear tendrá tu personalizado\nPackname: ${packname}\nAuthor: ${author || ''}`
-)
+// مطور بواسطة: DEMONIO-dev لـ GOKU BLACK BOT MD
+let handler = async (m, { conn, args, usedPrefix, command }) => {
+    // التحقق من المدخلات
+    if (!args[0]) {
+        return m.reply(
+            `*⚠️ يرجى استخدام الأمر بالطريقة التالية:*\n\n*مثال:* ${usedPrefix}${command} اسم الحزمة | اسم الحقوق\n\n*تطبيق عملي:* ${usedPrefix}${command} GOKU BLACK | DEMONIO`
+        )
+    }
+
+    // تقسيم النص المدخل بناءً على الفاصلة "|"
+    let text = args.join(' ').split('|')
+    let packname = text[0]?.trim()
+    let author = text[1] ? text[1].trim() : ''
+
+    // التحقق من وجود اسم الحزمة على الأقل
+    if (!packname) return m.reply('*⚠️ يجب عليك إدخال اسم للحزمة (Packname) على الأقل.*')
+
+    // حفظ البيانات في قاعدة بيانات المستخدم
+    global.db.data.users[m.sender].packname = packname
+    global.db.data.users[m.sender].author = author
+
+    // رسالة التأكيد
+    m.reply(
+        `✅ *تم تحديث حقوق ملصقاتك بنجاح!*\n\nكل ملصق تصنعه الآن سيحمل لمستك الخاصة:\n📦 *اسم الحزمة:* ${packname}\n✍️ *المؤلف:* ${author || 'بدون اسم'}`
+    )
 }
-handler.help = ['exif <packname> | <author>']
+
+handler.help = ['exif <اسم الحزمة> | <المؤلف>']
 handler.tags = ['sticker']
-handler.command = ['exif']
+handler.command = ['exif', 'حقوق', 'تغيير_الحقوق']
 handler.register = true
+
 export default handler

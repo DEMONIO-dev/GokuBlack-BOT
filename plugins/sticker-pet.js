@@ -1,26 +1,54 @@
-import uploadImage from '../lib/uploadImage.js'
+<import uploadImage from '../lib/uploadImage.js'
 import { sticker } from '../lib/sticker.js'
 
-let handler = async (m) => {
-try {
-let user = global.db.data.users[m.sender]
-let f = user.packname || global.packname
-let g = user.packname && user.author ? user.author : user.packname && !user.author ? '' : global.author
-let q = m.quoted ? m.quoted : m
-let mime = (q.msg || q).mimetype || ''
-if (!mime) throw `${mg} ${mid.smsconvert10}`
-let media = await q.download()
-let isImg = /image\/(png|jpe?g|gif)/.test(mime)
-if (isImg) {
-let link = await uploadImage(media)
-let stiker = await sticker(null, `https://api.erdwpe.com/api/maker/pet?url=${link}`, f, g)
-await conn.sendFile(m.chat, stiker, null, {asSticker: true})
-} else {
-await conn.reply(m.chat, 'Responda a una imagen estática', m)
+let handler = async (m, { conn, usedPrefix, command }) => {
+    try {
+        // إعدادات الحقوق الافتراضية
+        let packname = 'GOKU BLACK BOT MD'
+        let author = 'DEMONIO-dev'
+
+        let q = m.quoted ? m.quoted : m
+        let mime = (q.msg || q).mimetype || ''
+        
+        // التحقق من وجود صورة
+        if (!mime) throw `*⚠️ يرجى الرد على صورة لتحويلها لملصق تربيت (Pet Pat)*\n\n*استخدم:* ${usedPrefix + command}`
+        
+        let media = await q.download()
+        let isImg = /image\/(png|jpe?g|gif)/.test(mime)
+
+        if (isImg) {
+            // رفع الصورة للحصول على رابط
+            let link = await uploadImage(media)
+            
+            // استدعاء الـ API لصنع التأثير
+            let apiUrl = `https://api.erdwpe.com/api/maker/pet?url=${link}`
+            let stiker = await sticker(null, apiUrl, packname, author)
+            
+            // إرسال الملصق مع واجهة حقوقك الاحترافية
+            await conn.sendFile(m.chat, stiker, 'pet.webp', '', m, false, {
+                contextInfo: {
+                    externalAdReply: {
+                        showAdAttribution: false,
+                        title: 'GOKU BLACK BOT MD',
+                        body: 'بواسطة: DEMONIO-dev | Pet Pat Maker 🐾',
+                        mediaType: 1,
+                        sourceUrl: 'https://github.com/DEMONIO-dev',
+                        thumbnailUrl: 'https://telegra.ph/file/aea15921a50814cf331ae.jpg'
+                    }
+                }
+            })
+        } else {
+            await m.reply('*❌ عذراً، يجب أن يكون الملف صورة ثابتة فقط!*')
+        }
+    } catch (e) {
+        console.error(e)
+        return await m.reply(`*❌ حدث خطأ:* ${e}`)
+    }
 }
-} catch (e) {
-return await conn.reply(m.chat, `${e}`, m)
-}
-}
-handler.command = /^(pet|mascota)$/i
+
+// الأوامر بالعربية والإنجليزية
+handler.help = ['pet']
+handler.tags = ['maker']
+handler.command = /^(pet|تربيت_صورة|حيوان_أليف)$/i
+
 export default handler

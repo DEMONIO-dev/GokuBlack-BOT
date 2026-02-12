@@ -1,56 +1,49 @@
-let handler = async (m, {usedPrefix}) => {
-let who
-if (m.isGroup) who = m.mentionedJid[0] ? m.mentionedJid[0] : m.sender
-else who = m.sender
-let name = conn.getName(who)
-let d = `╭━〔 🔖 *BALANCE* 〕━⬣
-┃ *USUARIO(A) | USER*
-┃ ${name}
+let handler = async (m, { conn, usedPrefix }) => {
+    let who
+    if (m.isGroup) who = m.mentionedJid[0] ? m.mentionedJid[0] : m.sender
+    else who = m.sender
+    
+    let name = conn.getName(who)
+    let user = global.db.data.users[who]
+
+    let d = `╭━━〔 🔖 *المحفظة والبنك* 〕━━⬣
+┃ *المستخدم:* ┃ @${who.split('@')[0]}
 ┃┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-┃ *💎 ${global.db.data.users[who].limit} Diamantes* (afuera del Banco)
+┃ *💎 الألماس:* ${user.limit} (في جيبك)
 ┃┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-┃ *🏦  ${global.db.data.users[who].banco} Diamantes* (adentró del banco)
-╰━━━━〔 *𓃠 ${vs}* 〕━━━⬣
+┃ *🏦 البنك:* ${user.banco} (في خزنتك)
+╰━━━━〔 *GOKU BLACK BOT* 〕━━━⬣
 
-*COMPRAR DIAMANTES CON EXP*
-${usedPrefix}buy *cantidad*
-${usedPrefix}buyall *cantidad*
+*🛒 شراء الألماس (باستخدام XP):*
+• ${usedPrefix}buy *الكمية*
+• ${usedPrefix}buyall
 
-*COMPRAR DIAMANTES CON GATACOINS*
-${usedPrefix}buy2 *cantidad*
-${usedPrefix}buyall2 *cantidad*
+*🛒 شراء الألماس (باستخدام العملات):*
+• ${usedPrefix}buy2 *الكمية*
+• ${usedPrefix}buyall2
 
-*GUARDAR TUS DIAMANTES EN EL BANCO*
-${usedPrefix}dep *cantidad*
+*🏦 إدارة أموالك في البنك:*
+• ${usedPrefix}dep *إيداع مبلغ*
+• ${usedPrefix}retirar *سحب مبلغ*`
 
-*RETIRAR TUS DIAMANTES DEL BANCO:*
-${usedPrefix}retirar *cantidad*`
-
-if (m.isWABusiness) {
-conn.reply(m.chat, d + wm, m)
-} else {
-conn.sendButton(
-m.chat,
-d,
-wm,
-null,
-[
-['𝙈𝙚𝙣𝙪 𝙋𝙧𝙞𝙣𝙘𝙞𝙥𝙖𝙡 | 𝙈𝙖𝙞𝙣 𝙢𝙚𝙣𝙪 ⚡', '#menu'],
-['𝙈𝙚𝙣𝙪́ 𝙘𝙤𝙢𝙥𝙡𝙚𝙩𝙤 | 𝙁𝙪𝙡𝙡 𝙈𝙚𝙣𝙪 💫', '.allmenu']
-],
-null,
-null,
-null,
-m
-)
+    // التحقق من نوع الواتساب لإرسال الرسالة بشكل صحيح
+    await conn.reply(m.chat, d, m, {
+        contextInfo: {
+            mentionedJid: [who],
+            externalAdReply: {
+                title: '🏦 نظام البنك المركزي - غوكو بلاك',
+                body: `رصيدك الحالي: ${user.limit + user.banco} ألماس`,
+                thumbnailUrl: 'https://telegra.ph/file/bb6768e019760933dadc7.jpg',
+                sourceUrl: 'https://whatsapp.com/channel/0029VajVvLh65yD79998vA1S',
+                mediaType: 1,
+                renderLargerThumbnail: false
+            }
+        }
+    })
 }
-}
+
 handler.help = ['bal']
 handler.tags = ['xp']
-handler.command = ['bal', 'diamantes', 'diamond', 'balance']
-export default handler
+handler.command = ['bal', 'diamantes', 'diamond', 'balance', 'رصيدي', 'الماس']
 
-/*await conn.sendHydrated(m.chat, d, wm, null, md, '𝙂𝙖𝙩𝙖𝘽𝙤𝙩-𝙈𝘿', null, null, [
-['𝙈𝙚𝙣𝙪 𝙋𝙧𝙞𝙣𝙘𝙞𝙥𝙖𝙡 | 𝙈𝙖𝙞𝙣 𝙢𝙚𝙣𝙪 ⚡', '#menu'],
-['𝙈𝙚𝙣𝙪́ 𝙘𝙤𝙢𝙥𝙡𝙚𝙩𝙤 | 𝙁𝙪𝙡𝙡 𝙈𝙚𝙣𝙪 💫', '.allmenu']
-], m,)*/
+export default handler

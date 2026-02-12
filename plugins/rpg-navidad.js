@@ -1,11 +1,13 @@
 import fetch from 'node-fetch'
 import axios from 'axios'
+
 let handler = async (m, {conn, isPrems}) => {
 let user = global.db.data.users[m.sender]
 let premium = user.premium
 
 const getRandomInRange = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min
 
+// إعداد الجوائز العشوائية
 let exp = getRandomInRange(1500, 5000)
 let exppremium = getRandomInRange(5001, 10000)
 
@@ -33,14 +35,12 @@ eleksirb: premium ? eleksirbpremium : eleksirb,
 umpan: premium ? umpanpremium : umpan
 }
 
-let time = user.lastclaim + 1800000 // 30 min
+let time = user.lastclaim + 1800000 // 30 دقيقة
 if (new Date() - user.lastclaim < 1800000)
 return await conn.reply(
 m.chat,
-`\`Ya reclamaste tú regalo navideño.\`\nPróximo regalo navideño en *${msToTime(time - new Date())}*`,
-m,
-null,
-fake
+`*لقد استلمت هديتك بالفعل!* 🎁\n\nتستطيع الحصول على الهدية التالية بعد: *${msToTime(time - new Date())}*`,
+m
 )
 
 let texto = ''
@@ -49,9 +49,10 @@ if (!(reward in user)) continue
 user[reward] += recompensas[reward]
 texto += `*+${recompensas[reward]}* ${global.rpgshop.emoticon(reward)}\n`
 }
-let text = `☃️🎁 *REGALO NAVIDEÑO* 🎁🎄\n> ${premium ? '🎟️ Recompensa Premium' : '🆓 Recompensa Gratis'}\n\n_${messagesNav}_\n`
 
-// Imágenes de GataBot especial mes de navidad
+let text = `☃️🎁 *هدية الأعياد* 🎁🎄\n> ${premium ? '🎟️ جائزة المميز (VIP)' : '🆓 جائزة مجانية'}\n\n_${global.messagesNav}_\n`
+
+// صور عشوائية للهدية
 let img = [
 'https://qu.ax/AAXbK.jpg',
 'https://qu.ax/KQCkB.jpeg',
@@ -61,35 +62,38 @@ let img = [
 'https://qu.ax/xxJLu.jpeg'
 ].getRandom()
 
-await conn.sendFile(m.chat, img, 'navidad.jpg', `${text}\n${texto}`, m, null, fake)
+await conn.sendFile(m.chat, img, 'navidad.jpg', `${text}\n${texto}\n\n*GOKU BLACK BOT MD*`, m)
 user.lastclaim = new Date() * 1
 }
-handler.command = ['navidad', 'navidad2', 'christmas']
+
+handler.command = ['navidad', 'كريسماس', 'هدية_العيد', 'christmas']
 handler.level = 3
 handler.register = true
+
 export default handler
 
+// رسائل التهنئة المعربة
 global.messagesNav = [
-'🎄 ¡Feliz Navidad! Que cada momento esté lleno de alegría y amor.',
-'🎅 Deseándote una temporada llena de luz, paz y armonía.',
-'🎁 Que el espíritu navideño ilumine tu camino y te colme de felicidad.',
-'✨ En esta Navidad, agradecemos tu apoyo y te enviamos nuestros mejores deseos.',
-'❄️ ¡Buena suerte, salud y éxito para el próximo año!',
-'🌟 Que la magia de la Navidad brille en tu hogar y en tu corazón.',
-'❤️ Gracias por ser parte de nuestras vidas. ¡Felicidades en estas fiestas!',
-'🎄 En esta época de amor, que todos tus sueños se hagan realidad.',
-'🎅 Que recibas tantas bendiciones como estrellas hay en el cielo navideño.',
-'🎁 ¡Gracias por un año increíble! Que la Navidad traiga paz y esperanza.',
-'✨ Te enviamos un abrazo lleno de cariño en estas fiestas.',
-'❄️ ¡Nunca pierdas la ilusión! Feliz Navidad y próspero Año Nuevo.',
-'🌟 Que compartas momentos únicos con quienes amas en estas fiestas.',
-'❤️ Agradecemos cada instante contigo este año. ¡Feliz Navidad!',
-'🎄 Que el sonido de las campanas llene tu vida de alegría.',
-'🎅 Recibe este mensaje como un pequeño obsequio de felicidad.',
-'🎁 La Navidad es mejor cuando la compartes con personas especiales. ¡Gracias por estar aquí!',
-'✨ Que esta temporada sea el comienzo de grandes cosas para ti.',
-'❄️ ¡Disfruta, ríe y celebra con los tuyos! Feliz Navidad.',
-'🌟 Gracias por tu apoyo este año. ¡Te deseamos lo mejor para estas fiestas!'
+'🎄 أتمنى لك يوماً مليئاً بالبهجة والسعادة!',
+'🎅 نرجو لك موسماً مليئاً بالنور والسلام والوئام.',
+'🎁 فلتنير روح الأعياد طريقك وتملأ قلبك بالسرور.',
+'✨ شكراً لدعمك المستمر، نرسل لك أطيب تمنياتنا.',
+'❄️ نتمنى لك حظاً سعيداً وصحة ونجاحاً باهراً!',
+'🌟 ليلمع سحر الأعياد في منزلك وفي قلبك دائماً.',
+'❤️ شكراً لأنك جزء من عائلة البوت. أطيب التهاني!',
+'🎄 في هذا الوقت من العام، نتمنى أن تتحقق كل أحلامك.',
+'🎅 نرجو أن تنال من البركات بقدر النجوم في السماء.',
+'🎁 شكراً لعام رائع! نرجو أن تجلب لك الأيام القادمة الأمل.',
+'✨ نرسل لك عناقاً مليئاً بالمودة في هذه الأجواء الجميلة.',
+'❄️ لا تفقد حماسك أبداً! أعياد سعيدة وعام جديد مزدهر.',
+'🌟 شارك اللحظات المميزة مع من تحب دائماً.',
+'❤️ نقدر كل لحظة قضيتها معنا هذا العام. شكراً لك!',
+'🎄 فلتملأ أصوات الفرح حياتك بالبهجة.',
+'🎅 استلم هذه الرسالة كهدية بسيطة من السعادة.',
+'🎁 تكون الأعياد أفضل عندما تشاركها مع أشخاص مميزين. شكراً لوجودك!',
+'✨ نرجو أن تكون هذه البداية لأشياء عظيمة في حياتك.',
+'❄️ استمتع، اضحك واحتفل مع أحبابك!',
+'🌟 شكراً لدعمك هذا العام. نتمنى لك الأفضل دائماً!'
 ].getRandom()
 
 function msToTime(duration) {
@@ -97,9 +101,5 @@ let seconds = Math.floor((duration / 1000) % 60),
 minutes = Math.floor((duration / (1000 * 60)) % 60),
 hours = Math.floor((duration / (1000 * 60 * 60)) % 24)
 
-hours = hours < 10 ? '0' + hours : hours
-minutes = minutes < 10 ? '0' + minutes : minutes
-seconds = seconds < 10 ? '0' + seconds : seconds
-
-return `${hours}h ${minutes}min ${seconds}seg`
+return `${hours} ساعة، ${minutes} دقيقة، ${seconds} ثانية`
 }

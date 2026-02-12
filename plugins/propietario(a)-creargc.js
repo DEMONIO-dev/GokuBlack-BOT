@@ -1,17 +1,35 @@
-let handler = async (m, {conn, text}) => {
-if (!text) return m.reply(`${lenguajeGB['smsAvisoAG']()}🐈 𝙔 𝙀𝙇 𝙉𝙊𝙈𝘽𝙍𝙀 𝘿𝙀𝙇 𝙂𝙍𝙐𝙋𝙊?`)
-try {
-m.reply(`${lenguajeGB['smsAvisoEG']()}🐱 𝘾𝙍𝙀𝘼𝙉𝘿𝙊 𝙀𝙇 𝙂𝙍𝙐𝙋𝙊....`)
-let group = await conn.groupCreate(text, [m.sender])
-let link = await conn.groupInviteCode(group.gid)
-let url = 'https://chat.whatsapp.com/' + link
-m.reply('😺 *Url:* ' + url)
-} catch (e) {
-m.reply(`${lenguajeGB['smsAvisoFG']()}😿 𝙊𝘾𝙐𝙍𝙍𝙄𝙊́ 𝙐𝙉 𝙀𝙍𝙍𝙊𝙍.`)
+let handler = async (m, {conn, text, usedPrefix, command}) => {
+   // التحقق من إدخال اسم المجموعة
+   if (!text) return m.reply(`*⚠️ يرجى إدخال اسم المجموعة المراد إنشاؤها.*\n\n*مثال:*\n${usedPrefix + command} GOKU BLACK GROUP`)
+
+   try {
+      m.reply(`*⚙️ جاري إنشاء المجموعة: [ ${text} ]...*`)
+      
+      // إنشاء المجموعة وإضافة المطور (أنت) إليها كأول عضو
+      let group = await conn.groupCreate(text, [m.sender])
+      
+      // جلب رابط الدعوة الخاص بالمجموعة الجديدة
+      let link = await conn.groupInviteCode(group.id)
+      let url = 'https://chat.whatsapp.com/' + link
+      
+      let response = `*✅ تمت العملية بنجاح!*
+
+*🏷️ الاسم:* ${text}
+*🔗 الرابط:* ${url}
+
+*بإمكانك الآن البدء في إضافة الأعضاء.*`
+
+      await m.reply(response)
+   } catch (e) {
+      console.error(e)
+      m.reply(`*❌ عذراً، حدث خطأ أثناء محاولة إنشاء المجموعة.*`)
+   }
 }
-}
-handler.help = ['newgc *<nombre>*']
+
+handler.help = ['newgroup']
 handler.tags = ['owner']
-handler.command = ['newgc']
+// تعريب الأوامر
+handler.command = /^(newgc|newgroup|انشاء_جروب|مجموعة_جديدة)$/i
 handler.owner = true
+
 export default handler

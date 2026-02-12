@@ -1,37 +1,52 @@
 let handler = async (m, {conn, text, command, usedPrefix}) => {
-//prems
-let lenGB = lenguajeGB.lenguaje() == 'en' ? usedPrefix + 'on antitoxic' : usedPrefix + 'on antitoxicos'
-if (!db.data.chats[m.chat].antitoxic && m.isGroup)
-return conn.sendButton(m.chat, wm, lenguajeGB.smsAdveu1() + lenGB, null, [[lenguajeGB.smsEncender(), lenGB]], fkontak, m)
+// التحقق من تفعيل نظام الحماية
+let lenGB = `استخدم: ${usedPrefix}on antitoxicos لتفعيل النظام`
+if (!db.data.chats[m.chat].antitoxic && m.isGroup) 
+return conn.reply(m.chat, `🌑 *تنبيه:* نظام مكافحة التجاوزات معطل.\n${lenGB}`, m)
 
 let who
-let img = 'https://i.imgur.com/vWnsjh8.jpg'
 if (m.isGroup) who = m.mentionedJid[0] ? m.mentionedJid[0] : m.quoted ? m.quoted.sender : text
 else who = m.chat
+
 let name = await conn.getName(m.sender)
 let user = global.db.data.users[who]
-if (!who) return conn.reply(m.chat, lenguajeGB.smsMalused3() + `*${usedPrefix + command} @${name}*`, fkontak, m)
+
+if (!who) return conn.reply(m.chat, `🌑 *خطأ في الاستهداف:*\nمن هو الفاني الذي تريد منحه العفو؟\nمثال: ${usedPrefix + command} @المستخدم`, m)
+
 try {
-user.warn -= 1
+// تقليل التحذير (شرط ألا يقل عن صفر)
+if (user.warn > 0) {
+    user.warn -= 1
+} else {
+    return m.reply(`🌑 *تنبيه:* هذا المستخدم نقي بالفعل، ليس لديه أي خطايا (تحذيرات) لمسحها.`)
+}
 
 await m.reply(
-`${user.warn == 1 ? `*@${who.split`@`[0]}*` : `♻️ *@${who.split`@`[0]}*`}  ${lenguajeGB['smsAdveu10']()}\n\n*${lenguajeGB['smsAdveu5']()}*\n⚠️ *${lenguajeGB['smsAdveu11']()} ${user.warn + 1}/4*\n⚠️ *${lenguajeGB['smsAdveu12']()} ${user.warn}/4*`,
+`✨ *عفو من إمبراطور الجحيم* ✨
+
+♻️ *المستفيد:* @${who.split`@`[0]}
+📜 *القرار:* لقد قرر غوكو بلاك منحك فرصة أخرى لتصحيح مسارك.
+
+📉 *السجل السابق:* [ ${user.warn + 1} / 4 ]
+📉 *السجل الحالي:* [ ${user.warn} / 4 ]
+
+*GOKU BLACK BOT MD*`,
 null,
 {mentions: [who]}
 )
-/*await conn.sendButton(m.chat,`${user.warn == 1 ? `*@${who.split`@`[0]}*` : `♻️ *@${who.split`@`[0]}*`} ${lenguajeGB['smsAdveu10']()}`, `*${lenguajeGB['smsAdveu5']()}*\n⚠️ *${lenguajeGB['smsAdveu11']()} ${user.warn + 1}/4*\n⚠️ *${lenguajeGB['smsAdveu12']()} ${user.warn}/4*\n\n${wm}`, img, [
-[lenguajeGB.smsAdveu9(), '.ok'],
-[lenguajeGB.smsAdveu6(), lenguajeGB.lenguaje() == 'en' ? usedPrefix + 'inventory' : usedPrefix + 'inventario']], false, { mentions: [who] }) //[m.sender]*/
+
 } catch (e) {
-await conn.reply(m.chat, `${lenguajeGB['smsMalError3']()}#report ${lenguajeGB['smsMensError2']()} ${usedPrefix + command}\n\n${wm}`, fkontak, m)
-console.log(`❗❗ ${lenguajeGB['smsMensError2']()} ${usedPrefix + command} ❗❗`)
+await conn.reply(m.chat, `❌ حدث خطأ أثناء تنفيذ العفو.`, m)
 console.log(e)
 }
 }
-handler.help = ['addprem <@user>']
-handler.tags = ['owner']
-handler.command = /^(del|delete|eliminar|\-)advertir|quitar|warn(ing)?$/i
+
+handler.help = ['unwarn <@user>']
+handler.tags = ['admin']
+// الأوامر التي تستجيب لها الوظيفة بالعربي والإنجليزي
+handler.command = /^(delwarn|unwarn|quitarwarn|إزالة_تحذير|حذف_انذار|عفو)$/i
 handler.group = true
 handler.admin = true
 handler.botAdmin = true
+
 export default handler

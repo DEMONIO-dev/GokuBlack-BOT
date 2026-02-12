@@ -1,13 +1,14 @@
-//Código elaborado por: https://github.com/elrebelde21
+// كود تم تطويره لـ GOKU BLACK BOT MD بواسطة DEMONIO
 
 let handler = async (m, {conn, args, usedPrefix, command, isOwner, text}) => {
 let groupId = m.isGroup ? m.chat : null
 
-if (!m.isGroup && !isOwner) return m.reply('Solo el owner puede usar este comando en privado.')
+if (!m.isGroup && !isOwner) return m.reply('🌑 *تنبيه:* هذا الأمر مخصص لإمبراطور الجحيم فقط في الخاص.')
+
 let identifier, action, target
 if (!m.isGroup && isOwner) {
 if (args.length < 2)
-throw `${lenguajeGB['smsAvisoMG']()}\n\n*╭━[ EN GRUPOS ]━⬣*\n*┃➥ ${usedPrefix + command} abrir*\n*┃➥ ${usedPrefix + command} cerrar*\n*╰━━━━━[ 𓃠 ${vs} ]━━━━━⬣*\n\n*╭━[ PRIVADO (OWNER) ]━⬣*\n*┃➥ ${usedPrefix + command} id [ID] - abrir\n*┃➥ ${usedPrefix + command} enlace [URL] - cerrar\n*┃➥ ${usedPrefix + command} [URL] - cerrar\n*┃➥ ${usedPrefix + command} id [ID] - daradmin +número\n*┃➥ ${usedPrefix + command} id [ID] - aprobar + numero\n*╰━━━━━[ 𓃠 ${vs} ]━━━━━⬣*`
+throw `🌑 *لوحة تحكم إمبراطور الجحيم* 🌑\n\n*╭━[ داخل المجموعات ]━⬣*\n*┃➥ ${usedPrefix + command} فتح*\n*┃➥ ${usedPrefix + command} غلق*\n*╰━━━━━[ 🌑 ]━━━━━⬣*\n\n*╭━[ من الخاص (للمالك) ]━⬣*\n*┃➥ ${usedPrefix + command} id [الآيدي] - فتح*\n*┃➥ ${usedPrefix + command} رابط [الرابط] - غلق*\n*┃➥ ${usedPrefix + command} id [الآيدي] - ترقية +الرقم*\n*┃➥ ${usedPrefix + command} id [الآيدي] - قبول +الرقم*\n*╰━━━━━[ 🌑 ]━━━━━⬣*`
 
 if (args[0].startsWith('id')) {
 identifier = args[1]
@@ -16,111 +17,81 @@ target = args[3]?.replace('+', '') + '@s.whatsapp.net'
 groupId = identifier
 } else if (args[0].match(/chat\.whatsapp\.com/)) {
 identifier = args[0]
-if (args[1] === '-') {
-action = args[2]?.trim().toLowerCase()
-target = args[3]?.replace('+', '') + '@s.whatsapp.net'
-} else {
 action = args[1]?.replace('-', '').trim().toLowerCase()
 target = args[2]?.replace('+', '') + '@s.whatsapp.net'
-}
-const inviteCode = identifier.match(
-/(?:https:\/\/)?(?:www\.)?(?:chat\.|wa\.)?whatsapp\.com\/(?:invite\/|joinchat\/)?([0-9A-Za-z]{22,24})/i
-)?.[1]
-if (!inviteCode) throw `${lenguajeGB['smsAvisoMG']()} Enlace inválido. Usa un enlace de WhatsApp válido.`
+const inviteCode = identifier.match(/(?:https:\/\/)?(?:www\.)?(?:chat\.|wa\.)?whatsapp\.com\/(?:invite\/|joinchat\/)?([0-9A-Za-z]{22,24})/i)?.[1]
+if (!inviteCode) throw '❌ الرابط غير صالحة.'
 try {
 const inviteInfo = await conn.groupGetInviteInfo(inviteCode)
 groupId = inviteInfo.id
-} catch (e) {
-throw `${lenguajeGB['smsAvisoMG']()} No se pudo obtener información del grupo. Verifica el enlace o que el bot tenga acceso.`
-}
-} else if (args[0] === 'enlace') {
-identifier = args[1]
-if (args[2] === '-') {
-action = args[3]?.trim().toLowerCase()
-target = args[4]?.replace('+', '') + '@s.whatsapp.net'
-} else {
-action = args[2]?.replace('-', '').trim().toLowerCase()
-target = args[3]?.replace('+', '') + '@s.whatsapp.net'
-}
-if (!identifier.match(/chat\.whatsapp\.com/)) {
-throw `${lenguajeGB['smsAvisoMG']()} Debes proporcionar un enlace válido.`
-}
-const inviteCode = identifier.match(
-/(?:https:\/\/)?(?:www\.)?(?:chat\.|wa\.)?whatsapp\.com\/(?:invite\/|joinchat\/)?([0-9A-Za-z]{22,24})/i
-)?.[1]
-if (!inviteCode) throw `${lenguajeGB['smsAvisoMG']()} Enlace inválido. Usa un enlace de WhatsApp válido.`
-try {
-const inviteInfo = await conn.groupGetInviteInfo(inviteCode)
-groupId = inviteInfo.id
-} catch (e) {
-throw `${lenguajeGB['smsAvisoMG']()} No se pudo obtener información del grupo. Verifica el enlace o que el bot tenga acceso.`
-}
-} else {
-throw `${lenguajeGB['smsAvisoMG']()} Usa la "id" o "enlace" como primer argumento, o pasa directamente un enlace válido.`
-}
+} catch (e) { throw '❌ فشل جلب معلومات الجروب.' }
+} else { throw '🌑 استخدم "id" أو "رابط" كأول وسيط للأمر.' }
 } else if (m.isGroup) {
 action = args[0]?.toLowerCase()
-target = args[1]?.replace(/@/, '') + '@s.whatsapp.net'
+target = (m.mentionedJid[0] || (m.quoted ? m.quoted.sender : null) || (args[1] ? args[1].replace(/@/g, '') + '@s.whatsapp.net' : null))
 }
 
-if (!groupId) return m.reply(`${lenguajeGB['smsAvisoMG']()} Debes estar en un grupo o especificar un ID/enlace en privado.`)
+if (!groupId) return m.reply('🌑 يجب أن تكون في مجموعة أو تحدد الآيدي/الرابط.')
 const botId = conn.user.jid
 const groupMetadata = await conn.groupMetadata(groupId)
-const isBotAdmin = groupMetadata.participants.some((p) => p.id === botId && (p.admin === 'admin' || p.admin === 'superadmin'))
-if (!isBotAdmin) return m.reply(`${lenguajeGB['smsAvisoMG']()} El bot debe ser admin para ejecutar este comando.`)
-if (!action) throw `${lenguajeGB['smsAvisoMG']()} Debes especificar una acción (abrir, cerrar, daradmin, etc.).`
+const isBotAdmin = groupMetadata.participants.some((p) => p.id === botId && (p.admin))
+if (!isBotAdmin) return m.reply('❌ يجب أن يكون البوت مشرفاً (Admin) لتنفيذ أحكام الجحيم.')
+if (!action) throw '🌑 حدد الإجراء (فتح، غلق، ترقية، طرد، قبول).'
 
 switch (action) {
+case 'فتح':
 case 'abrir':
 case 'open':
-case 'abierto':
 await conn.groupSettingUpdate(groupId, 'not_announcement')
-m.reply(`${lenguajeGB['smsAvisoEG']()}${mid.smsGrup}`)
+m.reply('🔓 *تم فتح الجروب:* الآن يمكن للفانين التحدث.. بأمر غوكو بلاك.')
 break
 
+case 'غلق':
 case 'cerrar':
 case 'close':
-case 'cerrado':
 await conn.groupSettingUpdate(groupId, 'announcement')
-m.reply(`${lenguajeGB['smsAvisoEG']()}${mid.smsGrup2}`)
+m.reply('🔒 *تم غلق الجروب:* ساد الصمت.. المشرفون فقط من يحق لهم الكلام.')
 break
 
-case 'addadmin':
+case 'ترقية':
 case 'promote':
 case 'daradmin':
-if (!target) throw `${lenguajeGB['smsAvisoMG']()} Especifica un número (ejemplo: - daradmin +51987654321) o menciona en grupo.`
+if (!target) throw '🌑 حدد من تريد ترقيته لمرتبة قائد.'
 await conn.groupParticipantsUpdate(groupId, [target], 'promote')
-m.reply(`✅ @${target.split('@')[0]} ahora es admin.`)
+m.reply(`✅ تم رفع @${target.split('@')[0]} إلى مرتبة مشرف.`)
 break
 
-case 'removeadmin':
+case 'تنزيل':
 case 'demote':
 case 'quitaradmin':
-if (!target) throw `${lenguajeGB['smsAvisoMG']()} Especifica un número (ejemplo: - quitaradmin +51987654321) o menciona en grupo.`
+if (!target) throw '🌑 حدد القائد الذي سيتم تجريده من رتبته.'
 await conn.groupParticipantsUpdate(groupId, [target], 'demote')
-m.reply(`✅ @${target.split('@')[0]} ya no es admin.`)
+m.reply(`📉 تم تنزيل @${target.split('@')[0]} إلى رتبة عضو عادي.`)
 break
 
+case 'طرد':
 case 'kick':
 case 'eliminar':
-if (!target) throw `${lenguajeGB['smsAvisoMG']()} Especifica un número (ejemplo: - eliminar +51987654321) o menciona en grupo.`
+if (!target) throw '🌑 من هو الشخص الذي سيتم نفيه من الجحيم؟'
 await conn.groupParticipantsUpdate(groupId, [target], 'remove')
-m.reply(`🗑️ @${target.split('@')[0]} ha sido eliminado del grupo.`)
+m.reply(`🗑️ تم محو @${target.split('@')[0]} من المجموعة.`)
 break
 
+case 'قبول':
 case 'aprobar':
-if (!target) throw `${lenguajeGB['smsAvisoMG']()} Especifica un número (ejemplo: - aprobar +51987654321).`
+case 'approve':
+if (!target) throw '🌑 حدد رقم الشخص للموافقة على دخوله.'
 await conn.groupRequestParticipantsUpdate(groupId, [target], 'approve')
-m.reply(`@${target.split('@')[0]} usuario has sido aprobado el grupo.`)
+m.reply(`✅ تمت الموافقة على دخول @${target.split('@')[0]} لجيش الجحيم.`)
 break
 
 default:
-throw `${lenguajeGB['smsAvisoMG']()}\n\n*╭━[ EN GRUPOS ]━⬣*\n*┃➥ ${usedPrefix + command} abrir*\n*┃➥ ${usedPrefix + command} cerrar*\n*╰━━━━━[ 𓃠 ${vs} ]━━━━━⬣*\n\n*╭━[ PRIVADO (OWNER) ]━⬣*\n*┃➥ ${usedPrefix + command} id [ID] - abrir\n*┃➥ ${usedPrefix + command} enlace [URL] - cerrar\n*┃➥ ${usedPrefix + command} [URL] - cerrar\n*┃➥ ${usedPrefix + command} id [ID] - daradmin +número\n*┃➥ ${usedPrefix + command} id [ID] - aprobar + numero\n*╰━━━━━[ 𓃠 ${vs} ]━━━━━⬣*`
+m.reply('❌ إجراء غير معروف.')
 }
 }
-handler.help = ['group open/close', 'grupo abrir/cerrar', 'grupo aprobar +number']
+handler.help = ['group open/close']
 handler.tags = ['group']
-handler.command = /^(group|grupo)$/i
+handler.command = /^(group|grupo|جروب|مجموعة)$/i
 handler.exp = 200
 
 export default handler

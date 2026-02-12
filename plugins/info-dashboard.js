@@ -1,40 +1,51 @@
 let handler = async (m, {conn}) => {
-let stats = Object.entries(db.data.stats).map(([key, val]) => {
-let name = Array.isArray(plugins[key]?.help) ? plugins[key]?.help?.join(' , ') : plugins[key]?.help || key
+    // جلب البيانات وترتيبها حسب الأكثر استخداماً
+    let stats = Object.entries(db.data.stats).map(([key, val]) => {
+        let name = Array.isArray(plugins[key]?.help) ? plugins[key]?.help?.join(' , ') : plugins[key]?.help || key
 
-if (/exec/.test(name)) return
-return {name, ...val}
-})
+        if (/exec/.test(name)) return
+        return {name, ...val}
+    }).filter(v => v) // تصفية القيم الفارغة
 
-stats = stats.sort((a, b) => b.total - a.total)
-var txt = stats.slice(0, 10).map(({name, total, last}) => {
-return `┏━━━━━━━━━━━━━━━━┓\n┣📚 𝘾𝙊𝙈𝘼𝙉𝘿𝙊 : ${name}\n┣🗂️ 𝙐𝙎𝙊𝙎 : ${total}\n┗━━━━━━━━━━━━━━━━┛`
-}).join`\n\n`
-m.reply(`${lenguajeGB['smsAvisoIIG']()}⚡𝘿𝘼𝙎𝙃𝘽𝙊𝘼𝙍𝘿 𝘾𝙊𝙈𝘼𝙉𝘿𝙊𝙎 𝙈𝘼𝙎 𝙐𝙎𝘼𝘿𝙊𝙎 :\n\n${txt}`)
+    stats = stats.sort((a, b) => b.total - a.total)
+
+    // عرض أفضل 10 أوامر فقط
+    var txt = stats.slice(0, 10).map(({name, total}) => {
+        return `┏━━━━━━━━━━━━━━━━┓\n┃ 🔥 *الأمر:* ${name}\n┃ 📊 *الاستخدام:* ${total} مرة\n┗━━━━━━━━━━━━━━━━┛`
+    }).join`\n\n`
+
+    let dashboardMsg = `⚡ *إحصائيات GOKU BLACK BOT*\n*أكثر 10 أوامر استخداماً في الأكوان:*\n\n${txt}\n\n> *قوة التدمير: 100%*`
+    
+    m.reply(dashboardMsg)
 }
+
 handler.help = ['dashboard']
 handler.tags = ['info']
-handler.command = /^dashboard$/i
+// أوامر التشغيل: لوحة، الاحصائيات، dashboard
+handler.command = /^(dashboard|لوحة|الاحصائيات|الأوامر|اوامر|الاوامر|menu)$/i
 
 export default handler
 
+/**
+ * دالة لتحليل الوقت (تعريب كامل)
+ */
 export function parseMs(ms) {
-if (typeof ms !== 'number') throw 'Parameter must be filled with number'
-return {
-dias: Math.trunc(ms / 86400000),
-horas: Math.trunc(ms / 3600000) % 24,
-minutos: Math.trunc(ms / 60000) % 60,
-segundos: Math.trunc(ms / 1000) % 60,
-milisegundos: Math.trunc(ms) % 1000,
-microsegundos: Math.trunc(ms * 1000) % 1000,
-nanosegundos: Math.trunc(ms * 1e6) % 1000
-}
+    if (typeof ms !== 'number') throw 'يجب أن يكون المعامل رقماً'
+    return {
+        أيام: Math.trunc(ms / 86400000),
+        ساعات: Math.trunc(ms / 3600000) % 24,
+        دقائق: Math.trunc(ms / 60000) % 60,
+        ثواني: Math.trunc(ms / 1000) % 60
+    }
 }
 
+/**
+ * دالة عرض الوقت المنقضي بالعربية
+ */
 export function getTime(ms) {
-let now = parseMs(+new Date() - ms)
-if (now.days) return `${now.days} days ago`
-else if (now.hours) return `${now.hours} hours ago`
-else if (now.minutes) return `${now.minutes} minutes ago`
-else return 'hace unos segunos'
+    let now = parseMs(+new Date() - ms)
+    if (now.أيام) return `منذ ${now.أيام} يوم`
+    else if (now.ساعات) return `منذ ${now.ساعات} ساعة`
+    else if (now.دقائق) return `منذ ${now.دقائق} دقيقة`
+    else return 'منذ ثوانٍ قليلية'
 }

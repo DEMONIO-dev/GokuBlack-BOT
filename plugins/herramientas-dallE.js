@@ -1,35 +1,37 @@
 import axios from 'axios'
 
-const handler = async (m, {conn, args}) => {
-if (!args[0]) {
-await conn.reply(
-m.chat,
-`${lenguajeGB['smsAvisoMG']()} *𝙄𝙉𝙂𝙍𝙀𝙎𝙀 𝙐𝙉 𝙏𝙀𝙓𝙏𝙊 𝙋𝘼𝙍𝘼 𝘾𝙍𝙀𝘼𝙍 𝙐𝙉𝘼 𝙄𝙈𝘼𝙂𝙀𝙉 𝘾𝙊𝙉 𝘿𝘼𝙇𝙇-𝙀 (𝙄𝘼)\n\n*ღ 𝙀𝙅𝙀𝙈𝙋𝙇𝙊:\n*ɞ ${usedPrefix + command} gatitos llorando*\n*ɞ ${usedPrefix + command} Un gato de color morado con celeste estando en Júpiter, iluminando el cosmo con su encanto con un efecto minimalista.*`,
-m
-)
-return
+const handler = async (m, {conn, args, usedPrefix, command}) => {
+    // التحقق من وجود نص للوصف
+    if (!args[0]) {
+        await conn.reply(
+            m.chat,
+            `*⚠️ يا DEMONIO، أدخل وصفاً لإنشاء صورة بالذكاء الاصطناعي (DALL-E).*\n\n*✨ أمثلة:*\n*• ${usedPrefix + command} قطط تبكي في الفضاء*\n*• ${usedPrefix + command} ذئب أبيض يطارد غزالة في غابة مظلمة.*`,
+            m
+        )
+        return
+    }
+
+    const prompt = args.join(' ')
+    const apiUrl = `https://eliasar-yt-api.vercel.app/api/ai/text2img?prompt=${encodeURIComponent(prompt)}`
+
+    try {
+        await m.react('⏳') // إظهار رد فعل "انتظار"
+        await conn.sendMessage(m.chat, {text: '*⌛ جاري إنشاء الصورة، يرجى الانتظار...*'}, {quoted: m})
+
+        const response = await axios.get(apiUrl, {responseType: 'arraybuffer'})
+
+        // إرسال الصورة بعد التحميل
+        await conn.sendMessage(m.chat, {image: Buffer.from(response.data)}, {quoted: m})
+        await m.react('✅') // إظهار رد فعل "تم بنجاح"
+    } catch (error) {
+        console.error('Error al generar la imagen:', error)
+        await m.react('❌') // إظهار رد فعل "خطأ"
+        await conn.reply(m.chat, '❌ *فشل إنشاء الصورة:* حدث خطأ ما. حاول مرة أخرى بوصف مختلف أو في وقت لاحق.', m)
+    }
 }
 
-const prompt = args.join(' ')
-const apiUrl = `https://eliasar-yt-api.vercel.app/api/ai/text2img?prompt=${prompt}`
-
-try {
-await m.react('⏳')
-await conn.sendMessage(m.chat, {text: '*⌛ ESPERE UN MOMENTO POR FAVOR...*'}, {quoted: m})
-
-const response = await axios.get(apiUrl, {responseType: 'arraybuffer'})
-
-await conn.sendMessage(m.chat, {image: Buffer.from(response.data)}, {quoted: m})
-await m.react('✅')
-} catch (error) {
-console.error('Error al generar la imagen:', error)
-await m.react('❌')
-await conn.reply(m.chat, '❌ No se pudo generar la imagen, intenta nuevamente mas tarde.', m)
-}
-}
-
-handler.command = ['dalle', 'dall-e']
-handler.help = ['dalle', 'dall-e']
+handler.command = ['dalle', 'dall-e', 'صورة', 'ارسم']
+handler.help = ['dalle <وصف>', 'ارسم <وصف>']
 handler.tags = ['tools']
 
 export default handler

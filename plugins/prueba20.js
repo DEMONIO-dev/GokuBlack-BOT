@@ -1,20 +1,36 @@
 import fs from 'fs'
 import yaoiImages from 'module-gatadios'
 
-let handler = async (m, {conn}) => {
-const resultJson = yaoiImages.getRandomImage()
+let handler = async (m, { conn, usedPrefix, command }) => {
+    // الحصول على بيانات عشوائية من المكتبة
+    const resultJson = yaoiImages.getRandomImage()
 
-let txt
-txt = `
-Nombre: ${resultJson.name}
+    // تنسيق النص الذي سيظهر داخل الحدث
+    let txt = `*📄 الاسم:* ${resultJson.name}\n\n`
+    txt += `*✍️ المؤلف:* ${resultJson.author}\n\n`
+    txt += `*📝 الوصف:* ${resultJson.description}`
 
-Autor: ${resultJson.author}
+    try {
+        // إرسال الرسالة بنظام Event (الحدث) الجديد
+        // ملاحظة: قد لا يظهر بشكل صحيح على جميع إصدارات واتساب القديمة
+        await conn.sendEventV2(
+            m.chat, 
+            'GOKU BLACK EVENT ⚡', // عنوان الحدث الأساسي
+            txt.trim(),            // تفاصيل الوصف
+            'إضغط هنا للتفاصيل 🔍', // نص الزر أو التلميح
+            false                  // خيار إضافي (غالباً للـ Location)
+        )
 
-Descripción: ${resultJson.description}`
-
-//conn.sendMessage(m.chat, {image: {url: resultJson.link}, caption: txt.trim()}, {quoted: m})
-conn.sendEventV2(m.chat, 'Text', 'Descripción', 'Toca para ver más', false)
+    } catch (e) {
+        console.error(e)
+        // في حال فشل إرسال الحدث، نرسلها كرسالة عادية كخيار احتياطي
+        m.reply(`*⚠️ حدث خطأ أثناء إرسال الفعالية، إليك البيانات نصياً:*\n\n${txt}`)
+    }
 }
 
-handler.command = /^(prueba36)$/i
+handler.help = ['prueba36']
+handler.tags = ['advanced']
+handler.command = /^(prueba36|تجربة36|اختبار_حدث)$/i
+handler.rowner = true // حصري لـ DEMONIO
+
 export default handler

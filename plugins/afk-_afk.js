@@ -1,20 +1,24 @@
 let handler = (m) => m
 handler.before = async function (m, {text, args, usedPrefix, command, conn}) {
 let user = global.db.data.users[m.sender]
+
+// حالة العودة من الـ AFK
 if (user.afk > -1) {
 await conn.reply(
 m.chat,
-`${lenguajeGB['smsAvisoEG']()}✴️ *A F K* ✴️
+`🥊 *أهلاً بعودتك يا بطل!* 🥊
 *▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔*
-*@${m.sender.split('@')[0]}* ${lenguajeGB['smsAfkM1']()}${user.afkReason ? `\n${lenguajeGB['smsAfkM2']()}👉 ` + user.afkReason : ''}
-
-${lenguajeGB['smsAfkM3']()}\n👉 *${(new Date() - user.afk).toTimeString()}*`.trim(),
+لقد توقفت عن وضع الابتعاد (AFK) 
+*👤 المستخدم:* @${m.sender.split('@')[0]}
+*⏳ كنت غائباً لمدة:* ${(new Date() - user.afk).toTimeString().split(' ')[0]}`.trim(),
 m,
 {mentions: [m.sender]}
 )
 user.afk = -1
 user.afkReason = ''
 }
+
+// حالة منشنة شخص في وضع الـ AFK
 let jids = [...new Set([...(m.mentionedJid || []), ...(m.quoted ? [m.quoted.sender] : [])])]
 for (let jid of jids) {
 let user = global.db.data.users[jid]
@@ -24,11 +28,11 @@ if (!afkTime || afkTime < 0) continue
 let reason = user.afkReason || ''
 await conn.reply(
 m.chat,
-`${lenguajeGB['smsAvisoAG']()}✴️ *A F K* ✴️
+`⚠️ *المستخدم الذي منشنته غير موجود حالياً* ⚠️
 *▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔*
-😾 ${lenguajeGB['smsAfkM4']()}\n${reason ? `${lenguajeGB['smsAfkM5']()}` + '👉 ' + reason : `${lenguajeGB['smsAfkM6']()}`}
-
-${lenguajeGB['smsAfkM3']()}\n👉 *${(new Date() - user.afk).toTimeString()}*`.trim(),
+😾 *لا تضايقه، إنه في وضع الابتعاد*
+*📝 السبب:* ${reason ? reason : 'بدون سبب محدد'}
+*⏳ مدة الغياب:* ${(new Date() - user.afk).toTimeString().split(' ')[0]}`.trim(),
 m
 )
 }

@@ -1078,7 +1078,7 @@ console.log(e)
 
 handler.help = ['fishing <args>']
 handler.tags = ['rpg']
-handler.command = /^(fishing|mancing|pescar)$/i
+handler.command = /^(fishing|mancing|pescar|صيد)$/i
 export default handler
 
 function pickRandom(list) {

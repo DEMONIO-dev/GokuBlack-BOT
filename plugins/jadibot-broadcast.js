@@ -1,24 +1,40 @@
 let handler = async (m, {conn, usedPrefix, text}) => {
+// التأكد من أن الأمر يعمل من البوت الأساسي فقط
 if (conn.user.jid !== global.conn.user.jid) throw false
+
+// جلب قائمة البوتات الفرعية النشطة حالياً
 let users = [...new Set([...global.conns.filter((conn) => conn.user && conn.state !== 'close').map((conn) => conn.user.jid)])]
+
+if (users.length === 0) return m.reply('🌑 *لا يوجد بوتات فرعية نشطة حالياً لإرسال الإذاعة إليها.*')
+
 let cc = text ? m : m.quoted ? await m.getQuotedObj() : false || m
 let teks = text ? text : cc.text
-let content = conn.cMod(m.chat, cc, /bc|broadcast/i.test(teks) ? teks : '*〔 𝗗𝗜𝗙𝗨𝗦𝗜𝗢𝗡 𝗔 𝗦𝗨𝗕 𝗕𝗢𝗧𝗦 〕*\n\n' + teks)
+
+// تنسيق الرسالة بهوية غوكو بلاك
+let content = conn.cMod(m.chat, cc, /bc|broadcast/i.test(teks) ? teks : '🌑 *〔 إذاعة إلى البوتات الفرعية 〕* 🌑\n\n' + teks)
+
 for (let id of users) {
-await delay(1500)
+await delay(1500) // تأخير بسيط لتجنب الحظر
 await conn.copyNForward(id, content, true)
 }
+
+// رسالة التأكيد النهائية
 conn.reply(
 m.chat,
-`*𝗗𝗜𝗙𝗨𝗦𝗜𝗢𝗡 𝗘𝗡𝗩𝗜𝗔𝗗𝗔 𝗖𝗢𝗡 𝗘𝗫𝗜𝗧𝗢 𝗔 ${users.length} 𝗦𝗨𝗕 𝗕𝗢𝗧𝗦*
-    
-  ${users.map((v) => '🐈 Wa.me/' + v.replace(/[^0-9]/g, '') + `?text=${encodeURIComponent(usedPrefix)}estado`).join('\n')}
-  \n*𝗦𝗘 𝗙𝗜𝗡𝗔𝗟𝗜𝗭𝗢 𝗖𝗢𝗡 𝗘𝗟 𝗘𝗡𝗩𝗜𝗢 𝗘𝗡 ${users.length * 1.5} 𝗦𝗘𝗚𝗨𝗡𝗗𝗢𝗦 𝗔𝗣𝗥𝗢𝗫𝗜𝗠𝗔𝗗𝗔𝗠𝗘𝗡𝗧𝗘`.trim(),
+`🌑 *تم إرسال الإذاعة بنجاح إلى ${users.length} بوت فرعي*
+
+${users.map((v) => '🥊 *البوت:* Wa.me/' + v.replace(/[^0-9]/g, '')).join('\n')}
+
+✨ *تمت العملية بنجاح خلال ${users.length * 1.5} ثانية تقريباً.*`.trim(),
 m
 )
 }
-handler.command = /^bcbot$/i
-handler.owner = true
+
+handler.help = ['bcbot']
+handler.tags = ['owner']
+// أوامر التشغيل: اذاعة_للبوتات، bcbot
+handler.command = /^(bcbot|اذاعة_للبوتات|إذاعة_للبوتات|بوتات_المنصبة)$/i
+handler.owner = true // متاح للمطور DEMONIO فقط
 
 export default handler
 

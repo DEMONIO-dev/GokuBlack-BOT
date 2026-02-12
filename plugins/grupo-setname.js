@@ -1,23 +1,26 @@
-//import Presence from '@adiwajshing/baileys'
-let Presence = (await import(global.baileys)).default
-let handler = async (m, {conn, args, text}) => {
-const pp = (await conn.profilePictureUrl(m.chat, 'image').catch((_) => null)) || './src/grupos.jpg'
-if (!text) return conn.reply(m.chat, lenguajeGB['smsNam2'](), fkontak, m)
+let handler = async (m, {conn, args, text, usedPrefix, command}) => {
+// التحقق من أن المستخدم أدخل الاسـم الجديد
+if (!text) return m.reply(`*⚠️ تنبيه:* يرجى كتابة الاسم الجديد الذي تريده للمجموعة.\n\n*مثال:* ${usedPrefix + command} ملوك السايان`)
+
 try {
-let text = args.join` `
-if (!args || !args[0]) {
-} else {
-conn.groupUpdateSubject(m.chat, text)
-}
-conn.reply(m.chat, lenguajeGB.smsNam1(), fkontak, m)
-//conn.sendButton(m.chat, wm, lenguajeGB.smsNam1(), pp, [[lenguajeGB.smsConMenu(), `/menu`]], fkontak, m)}
+    // تحديث اسم المجموعة
+    await conn.groupUpdateSubject(m.chat, text)
+    
+    // رد التأكيد بنجاح العملية
+    await m.reply(`✅ *تم تغيير اسم المجموعة بنجاح إلى:*\n\n"${text}"`)
+
 } catch (e) {
-//return conn.reply(m.chat, lenguajeGB['smsNam3'](), fkontak, m)
-throw lenguajeGB['smsNam3']()
+    console.error(e)
+    m.reply(`❌ *فشل التغيير:* تأكد أن البوت مشرف وأن الاسم لا يتجاوز 25 حرفاً.`)
 }
 }
-handler.command = /^(setname|newnombre|nuevonombre)$/i
+
+handler.help = ['setname']
+handler.tags = ['group']
+// إضافة "الاسم" و "تغيير_الاسم" كأوامر عربية
+handler.command = /^(setname|newnombre|الاسم|اسم|تغيير_الاسم)$/i
 handler.group = true
 handler.admin = true
 handler.botAdmin = true
+
 export default handler

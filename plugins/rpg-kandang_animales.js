@@ -14,41 +14,37 @@ vcard: `BEGIN:VCARD\nVERSION:3.0\nN:Sy;Bot;;;\nFN:y\nitem1.TEL;waid=${m.sender.s
 participant: '0@s.whatsapp.net'
 }
 
-let banteng = global.db.data.users[m.sender].banteng
-let harimau = global.db.data.users[m.sender].harimau
-let gajah = global.db.data.users[m.sender].gajah
-let kambing = global.db.data.users[m.sender].kambing
-let panda = global.db.data.users[m.sender].panda
-let buaya = global.db.data.users[m.sender].buaya
-let kerbau = global.db.data.users[m.sender].kerbau
-let sapi = global.db.data.users[m.sender].sapi
-let monyet = global.db.data.users[m.sender].monyet
-let babihutan = global.db.data.users[m.sender].babihutan
-let babi = global.db.data.users[m.sender].babi
-let ayam = global.db.data.users[m.sender].ayam
+let user = global.db.data.users[m.sender]
+let { banteng, harimau, gajah, kambing, panda, buaya, kerbau, sapi, monyet, babihutan, babi, ayam } = user
 
 let ndy = `
-*${htki} 𝘼𝙉𝙄𝙈𝘼𝙇𝙀𝙎 ${htka}*
+*${htki} 🐂 حظيرة الحيوانات 🐅 ${htka}*
     
- *${rpg.emoticon('bull')} ➡️ ${banteng}*
- *${rpg.emoticon('tiger')} ➡️ ${harimau}*
- *${rpg.emoticon('elephant')} ➡️ ${gajah}*
- *${rpg.emoticon('kambing')} ➡️ ${kambing}*
- *${rpg.emoticon('panda')} ➡️ ${panda}*
- *${rpg.emoticon('buaya')} ➡️ ${buaya}*
- *${rpg.emoticon('kerbau')} ➡️ ${kerbau}*
- *${rpg.emoticon('cow')} ➡️ ${sapi}*
- *${rpg.emoticon('monyet')} ➡️ ${monyet}*
- *${rpg.emoticon('Jabali')} ➡️ ${babihutan}*
- *${rpg.emoticon('babi')} ➡️ ${babi}*
- *${rpg.emoticon('ayam')} ➡️ ${ayam}*\n\n🔖 𝘼𝙣𝙞𝙢𝙖𝙡𝙚𝙨 𝙡𝙞𝙨𝙩𝙤𝙨 𝙥𝙖𝙧𝙖 𝘾𝙤𝙘𝙞𝙣𝙖𝙧\n𝘼𝙣𝙞𝙢𝙖𝙡𝙨 𝙧𝙚𝙖𝙙𝙮 𝙩𝙤 𝙘𝙤𝙤𝙠\n${wm}`.trim()
+ *${rpg.emoticon('bull')} الثور ⬅️ ${banteng}*
+ *${rpg.emoticon('tiger')} النمر ⬅️ ${harimau}*
+ *${rpg.emoticon('elephant')} الفيل ⬅️ ${gajah}*
+ *${rpg.emoticon('kambing')} الماعز ⬅️ ${kambing}*
+ *${rpg.emoticon('panda')} الباندا ⬅️ ${panda}*
+ *${rpg.emoticon('buaya')} التمساح ⬅️ ${buaya}*
+ *${rpg.emoticon('kerbau')} الجاموس ⬅️ ${kerbau}*
+ *${rpg.emoticon('cow')} البقرة ⬅️ ${sapi}*
+ *${rpg.emoticon('monyet')} القرد ⬅️ ${monyet}*
+ *${rpg.emoticon('Jabali')} الخنزير البري ⬅️ ${babihutan}*
+ *${rpg.emoticon('babi')} الخنزير ⬅️ ${babi}*
+ *${rpg.emoticon('ayam')} الدجاج ⬅️ ${ayam}*
+
+🔖 *حيوانات جاهزة للطبخ والاستهلاك*
+*GOKU BLACK BOT MD*
+${wm}`.trim()
+
 await conn.reply(m.chat, ndy, fkontak)
-//await conn.sendButton(m.chat, ndy, `🔖 𝘼𝙣𝙞𝙢𝙖𝙡𝙚𝙨 𝙡𝙞𝙨𝙩𝙤𝙨 𝙥𝙖𝙧𝙖 𝘾𝙤𝙘𝙞𝙣𝙖𝙧\n𝘼𝙣𝙞𝙢𝙖𝙡𝙨 𝙧𝙚𝙖𝙙𝙮 𝙩𝙤 𝙘𝙤𝙤𝙠\n${wm}`, null, [['𝙑𝙤𝙡𝙫𝙚𝙧 𝙖𝙡 𝙈𝙚𝙣𝙪́ | 𝘽𝙖𝙘𝙠 𝙩𝙤 𝙈𝙚𝙣𝙪 ☘️', '/menu'], [`🎒 𝙄𝙣𝙫𝙚𝙣𝙩𝙖𝙧𝙞𝙤 | 𝙄𝙣𝙫𝙚𝙣𝙩𝙤𝙧𝙮`, `.inventario`]], fkontak, m)
 }
-handler.help = ['kandang']
+
+handler.help = ['animales']
 handler.tags = ['rpg']
-handler.command = /^(kandang|animales|animals)$/i
+handler.command = /^(kandang|animales|animals|الحظيرة|حظيرة)$/i
 handler.register = true
+
 export default handler
 
 const more = String.fromCharCode(8206)

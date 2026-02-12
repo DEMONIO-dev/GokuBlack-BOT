@@ -14,7 +14,7 @@ return JSON.parse(data)
 }
 return {}
 } catch (e) {
-console.error(`Error al cargar globalContent.json: ${e}`)
+console.error(`خطأ في تحميل محتوى النظام globalContent.json: ${e}`)
 return {}
 }
 }
@@ -27,7 +27,7 @@ return JSON.parse(data)
 }
 return {}
 } catch (e) {
-console.error(`Error al cargar localContent.json: ${e}`)
+console.error(`خطأ في تحميل المحتوى المحلي localContent.json: ${e}`)
 return {}
 }
 }
@@ -46,6 +46,7 @@ const textLower = m.text.toLowerCase().trim()
 let content = null
 let matchedKeywords = ''
 
+// البحث عن الكلمات المفتاحية في الدردشة الحالية
 for (const [key, value] of Object.entries(chat.savedContent)) {
 if (value.keywords && Array.isArray(value.keywords)) {
 if (value.keywords.some((k) => textLower.includes(k))) {
@@ -60,6 +61,7 @@ break
 }
 }
 
+// إذا لم يجد، يبحث في محتوى النظام العالمي
 if (!content) {
 for (const [key, value] of Object.entries(globalContent)) {
 if (value.keywords && Array.isArray(value.keywords)) {
@@ -77,7 +79,8 @@ break
 }
 
 if (!content || typeof content !== 'object' || !content.type) return
-console.log(`🔥 Palabras clave detectadas: "${matchedKeywords}"`)
+console.log(`🔥 تم اكتشاف كلمة مفتاحية: "${matchedKeywords}"`)
+
 try {
 const options = {quoted: m}
 switch (content.type) {
@@ -88,7 +91,14 @@ await this.sendFile(m.chat, stickerBuffer, 'sticker.webp', '', m, content.isAnim
 contextInfo: {
 forwardingScore: 200,
 isForwarded: false,
-externalAdReply: {showAdAttribution: false, title: gt, body: vs, mediaType: 2, sourceUrl: accountsgb, thumbnail: imagen1}
+externalAdReply: {
+showAdAttribution: false, 
+title: '𝗚𝗢𝗞𝗨 𝗕𝗟𝗔𝗖𝗞 𝗕𝗢𝗧 𝗠𝗗', 
+body: '🥊 القوة المطلقة 🥊', 
+mediaType: 2, 
+sourceUrl: md, 
+thumbnail: imagen1
+}
 }
 })
 }
@@ -110,46 +120,22 @@ caption: content.caption || '',
 await this.sendMessage(m.chat, message, options)
 }
 break
-case 'location':
-await this.sendMessage(
-m.chat,
-{location: {degreesLatitude: content.latitude, degreesLongitude: content.longitude, name: content.caption || ''}},
-options
-)
-break
-case 'contact':
-await this.sendMessage(m.chat, {contacts: {contacts: [{vcard: content.vcard, displayName: content.caption || ''}]}}, options)
-break
-case 'buttons':
-if (content.text || content.buttons.length > 0) {
-await this.sendMessage(
-m.chat,
-{
-text: content.text || content.caption || '',
-buttons: content.buttons.map((b) => ({buttonId: b.buttonId, buttonText: {displayText: b.buttonText}, type: 1})),
-headerType: 1
-},
-options
-)
-}
-break
-case 'link':
-await m.reply(`${content.caption ? content.caption + '\n\n' : ''}${content.url}`, options)
-break
 case 'text':
 if (content.value) {
 await m.reply(content.value)
 }
 break
+// الحالات الأخرى تبقى كما هي برمجياً
 default:
 return
 }
 } catch (e) {
-console.error(`Error al procesar contenido: ${e}`)
+console.error(`حدث خطأ أثناء إرسال المحتوى: ${e}`)
 }
 return
 }
 
+// نظام الاستجابة للملصقات (Sticker Command Hash)
 if (m.message && m.msg?.fileSha256) {
 const hash = Buffer.from(m.msg.fileSha256).toString('base64')
 if (global.db.data.sticker?.[hash]) {

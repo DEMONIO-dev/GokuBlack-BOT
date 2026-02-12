@@ -1,25 +1,34 @@
 let handler = async (m, {conn, isOwner}) => {
-let vip = global.db.data.users[m.sender].premium
-let prem = Object.entries(global.db.data.users).filter((user) => user[1].premium)
-let caption = `🎟️ 𝙐𝙎𝙐𝘼𝙍𝙄𝙊𝙎 𝙋𝙍𝙀𝙈𝙄𝙐𝙈 : 𝙑𝙄𝙋 𝙐𝙎𝙀𝙍𝙎
-*╭•·–––––––––––––––––––·•*
-│ *Total : ${prem.length} Usuarios* ${
-    prem
-      ? '\n' +
-        prem
-          .map(([jid], i) =>
-            `
-│ *${i + 1}.* ${conn.getName(jid) == undefined ? 'Sin Usuarios' : conn.getName(jid)}
-│ ${isOwner ? '@' + jid.split`@`[0] : jid}\n│ - - - - - - - - -`.trim()
-          )
-          .join('\n')
-      : ''
-  }
-*╰•·–––––––––––––––––––·•*\n\n🎟️ 𝗣 𝗥 𝗘 𝗠 𝗜 𝗨 𝗠 ⇢ ${vip ? '✅' : '❌'}\n${wm}`
-await conn.reply(m.chat, caption, m, {mentions: await conn.parseMention(caption)})
-/*await conn.sendButton(m.chat, caption, `🎟️ 𝗣 𝗥 𝗘 𝗠 𝗜 𝗨 𝗠 ⇢ ${vip ? '✅' : '❌'}\n${wm}`, null, [ 
-[`${vip ? '✦ 𝘿𝙄𝙎𝙁𝙍𝙐𝙏𝘼𝙍 𝙋𝙍𝙀𝙈𝙄𝙐𝙈 ✦': '✦ 𝘾𝙊𝙈𝙋𝙍𝘼𝙍 𝙋𝘼𝙎𝙀 𝙋𝙍𝙀𝙈𝙄𝙐𝙈 ✦'}`, `${vip ? '.allmenu': '.pase premium'}`]], m, { mentions: await conn.parseMention(caption) })*/
+    // جلب قائمة المستخدمين الذين يمتلكون ميزة البريميوم
+    let vip = global.db.data.users[m.sender].premium
+    let prem = Object.entries(global.db.data.users).filter((user) => user[1].premium)
+
+    // نص الرسالة بتنسيق فخم
+    let caption = `🎟️ *نخبة مستخدمي 𝐆𝐎𝐊𝐔 𝐁𝐋𝐀𝐂𝐊 (VIP)* 🎟️\n`
+    caption += `*╭•·–––––––––––––––––––·•*\n`
+    caption += `│ *الإجمالي : ${prem.length} أعضاء مميزين*\n`
+    
+    caption += prem.map(([jid], i) => {
+        let name = conn.getName(jid) || 'عضو مجهول'
+        // المنشن للمطور فقط، وللبقية يظهر الرقم حماية للخصوصية
+        let mention = isOwner ? `@${jid.split`@`[0]}` : `+${jid.split`@`[0]}`
+        return `│\n│ *${i + 1}.* ${name}\n│ 👤 ${mention}\n│ - - - - - - - - -`
+    }).join('\n')
+
+    caption += `\n*╰•·–––––––––––––––––––·•*\n\n`
+    
+    // حالة المستخدم الذي طلب الأمر
+    caption += `🎟️ *حالة اشتراكك :* ${vip ? '✅ *مميز (VIP)*' : '❌ *عادي*'}\n`
+    caption += `\n${wm}`
+
+    await conn.reply(m.chat, caption, m, {
+        mentions: await conn.parseMention(caption)
+    })
 }
-handler.command = /^(listapremium|listpremium)$/i
+
+handler.help = ['listapremium']
+handler.tags = ['main', 'premium']
+// أوامر التشغيل بالعربية: المميزين، فيب، بريميوم
+handler.command = /^(listapremium|listpremium|المميزين|فيب|بريميوم)$/i
 
 export default handler

@@ -1,29 +1,39 @@
 let handler = async (m, {conn, args, usedPrefix, command, isOwner}) => {
-if (!args[0]) throw `Ingresa el nombre de la aplicación que quieres descargar. *Ejemplo:*\n${usedPrefix + command} Clash Royale`
+if (!args[0]) throw `*⚠️ يرجى إدخال اسم التطبيق الذي تريد تحميله.*\n\n*مثال:*\n${usedPrefix + command} WhatsApp`
+
+// رسالة انتظار بسيطة قبل التحميل
+await m.reply('⌛ *جاري البحث عن التطبيق وتحضير الرابط...*')
 
 let res = await fetch(`https://api.dorratz.com/v2/apk-dl?text=${args[0]}`)
 let result = await res.json()
+
+if (!result.dllink) throw '❌ *عذراً، لم يتم العثور على التطبيق. تأكد من كتابة الاسم بشكل صحيح.*'
+
 let {name, size, lastUpdate, icon} = result
 let URL = result.dllink
 let packe = result.package
 
-let texto = `${rg}
-   *Nombre* : ⇢ ${name} 📛
-   *Tamaño* : ⇢ ${size} ⚖️
-   *Package* : ⇢ ${packe} 📦
-   *Actualizado* : ⇢ ${lastUpdate} 🗓️
+let texto = `🥊 *GOKU BLACK APK-DL* 🥊
+   
+   *📛 الاسم* : ⇢ ${name}
+   *⚖️ الحجم* : ⇢ ${size}
+   *📦 الحزمة* : ⇢ ${packe}
+   *🗓️ التحديث* : ⇢ ${lastUpdate}
     
-Su aplicación se enviará en un momento...`
+✨ *يتم الآن إرسال الملف، انتظر قليلاً...*
+🚀 *بواسطة: DEMONIO*`
 
+// إرسال صورة التطبيق ومعلوماته
 await conn.sendFile(m.chat, icon, name + '.jpg', texto, m)
 
+// إرسال ملف APK
 await conn.sendMessage(
 m.chat,
 {
 document: {url: URL},
 mimetype: 'application/vnd.android.package-archive',
 fileName: name + '.apk',
-caption: ''
+caption: `✅ تم التحميل بواسطة GOKU BLACK BOT MD`
 },
 {quoted: m}
 )

@@ -1,40 +1,65 @@
 import axios from 'axios'
 
 let handler = async (m, {conn, usedPrefix, command, text}) => {
-if (!text) throw `${lenguajeGB['smsAvisoMG']()}${mid.smsTikTok6}\n*${usedPrefix + command} Gata_Dios*`
-m.react('⏳')
-try {
-let {data: response} = await axios.get(`${apis}/search/tiktoksearch?query=${text}`)
-if (!response || !response.meta || !Array.isArray(response.meta) || response.meta.length === 0)
-return m.reply(`❌ NO SE ENCONTRARON RESULTADOS PARA "${text}".`)
-let searchResults = response.meta
-shuffleArray(searchResults)
-let selectedResults = searchResults.slice(0, 6)
-if (m.isWABusiness) {
-const medias = selectedResults.map((result) => ({video: {url: result.hd}}))
-await conn.sendAlbumMessage(m.chat, medias, {quoted: m, delay: 2000, caption: `💞 𝙍𝙚𝙨𝙪𝙡𝙩𝙖𝙙𝙤 | 𝙍𝙚𝙨𝙪𝙡𝙩: ${text}\n> 🔍 TikTok Search`})
-m.react('✅️')
-} else {
-let messages = selectedResults.map((result) => [`${result.title}`, gt, result.hd])
-await conn.sendCarousel(m.chat, `💞 𝙍𝙚𝙨𝙪𝙡𝙩𝙖𝙙𝙤 | 𝙍𝙚𝙨𝙪𝙡𝙩: ${text}`, '🔍 TikTok Search', messages, m)
-m.react('✅️')
+    let name = await conn.getName(m.sender)
+    
+    // التحقق من وجود نص للبحث
+    if (!text) throw `🥊 *يا ${name}، يرجى كتابة ما تريد البحث عنه في تيك توك!*\n\n*مثال:*\n${usedPrefix + command} أهداف كريستيانو رونالدو`
+    
+    await m.react('⏳')
+
+    try {
+        // جلب نتائج البحث من API
+        let { data: response } = await axios.get(`${apis}/search/tiktoksearch?query=${encodeURIComponent(text)}`)
+        
+        if (!response || !response.meta || !Array.isArray(response.meta) || response.meta.length === 0) {
+            await m.react('❌')
+            return m.reply(`❌ *عذراً يا ${name}، لم أجد أي نتائج لـ "${text}" على تيك توك.*`)
+        }
+
+        let searchResults = response.meta
+        shuffleArray(searchResults) // خلط النتائج لضمان التنوع في كل مرة
+        
+        // اختيار أفضل 5 نتائج فقط لتجنب إغراق المحادثة
+        let selectedResults = searchResults.slice(0, 5)
+
+        await m.reply(`🔍 *بحثت لك عن:* ${text}\n🚀 *جاري إرسال أفضل المقاطع التي وجدتها...*`)
+
+        // إرسال الفيديوهات
+        for (let result of selectedResults) {
+            await conn.sendMessage(m.chat, { 
+                video: { url: result.hd }, 
+                caption: `🎬 *العنوان:* ${result.title || 'بدون عنوان'}\n🥊 *بواسطة GOKU BLACK*` 
+            }, { quoted: m })
+            
+            // تأخير بسيط بين كل فيديو لضمان وصولها بالترتيب
+            await delay(2000)
+        }
+
+        await m.react('✅')
+
+    } catch (error) {
+        console.error(error)
+        await m.react('❌')
+        m.reply(`❌ *حدث خطأ أثناء البحث يا ${name}. حاول مجدداً لاحقاً.*`)
+    }
 }
-} catch (error) {
-m.react('❌️')
-console.error(error)
-}
-}
-handler.help = ['tiktoksearch <texto>']
-handler.tags = ['downloader']
-handler.command = ['tiktoksearch', 'ttsearch']
+
+handler.help = ['tiktoksearch']
+handler.tags = ['downloader', 'search']
+handler.command = /^(tiktoksearch|ttsearch|بحث_تيك)$/i
 handler.register = true
 handler.limit = 3
 
 export default handler
 
+// وظيفة لخلط المصفوفة
 function shuffleArray(array) {
-for (let i = array.length - 1; i > 0; i--) {
-const j = Math.floor(Math.random() * (i + 1))
-;[array[i], array[j]] = [array[j], array[i]]
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
 }
-}
+
+// وظيفة التأخير
+const delay = (time) => new Promise((res) => setTimeout(res, time))

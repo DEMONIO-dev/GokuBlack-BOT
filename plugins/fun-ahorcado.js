@@ -1,128 +1,102 @@
+// قائمة الكلمات المعربة لتناسب المنصة العربية
 const palabras = [
-'gato',
-'perro',
-'elefante',
-'tigre',
-'ballena',
-'mariposa',
-'tortuga',
-'conejo',
-'rana',
-'pulpo',
-'ardilla',
-'jirafa',
-'cocodrilo',
-'pingüino',
-'delfín',
-'serpiente',
-'hámster',
-'mosquito',
-'abeja',
-'negro',
-'television',
-'computadora',
-'botsito',
-'reggaeton',
-'economía',
-'electrónica',
-'facebook',
-'WhatsApp',
-'Instagram',
-'tiktok',
-'presidente',
-'bot',
-'películas',
-'gata',
-'gatabot'
+'غوكو', 'سياجين', 'تنين', 'كمبيوتر', 'هاتف', 'برمجة', 'بوت', 'ذكاء', 
+'سيارة', 'طائرة', 'مدرسة', 'كتاب', 'قهوة', 'اسد', 'نمر', 'فيل', 
+'كوكب', 'فضاء', 'نجم', 'قمر', 'شمس', 'بحر', 'محيط', 'جزيرة'
 ]
 
 const intentosMaximos = 6
 const gam = new Map()
 
 function elegirPalabraAleatoria() {
-return palabras[Math.floor(Math.random() * palabras.length)]
+    return palabras[Math.floor(Math.random() * palabras.length)]
 }
 
 function ocultarPalabra(palabra, letrasAdivinadas) {
-let palabraOculta = ''
-for (const letra of palabra) {
-palabraOculta += letrasAdivinadas.includes(letra) ? `${letra} ` : '_ '
-}
-return palabraOculta.trim()
+    let palabraOculta = ''
+    for (const letra of palabra) {
+        palabraOculta += letrasAdivinadas.includes(letra) ? `${letra} ` : '_ '
+    }
+    return palabraOculta.trim()
 }
 
 function mostrarAhorcado(intentos) {
-const dibujo = [
-' ____',
-' |  |',
-intentos < 6 ? ' |  😵' : ' |',
-intentos < 5 ? ' |  /' : intentos < 4 ? ' |  /|' : intentos < 3 ? ' |  /|\\' : ' |',
-intentos < 2 ? ' |   /' : intentos < 1 ? ' |   / \\' : ' |',
-'_|_'
-]
-return dibujo.join('\n')
+    const dibujo = [
+        '  ____',
+        '  |  |',
+        intentos < 6 ? '  |  😵' : '  |',
+        intentos < 5 ? '  |  /' : intentos < 4 ? '  |  /|' : intentos < 3 ? '  |  /|\\' : '  |',
+        intentos < 2 ? '  |   /' : intentos < 1 ? '  |   / \\' : '  |',
+        ' _|_'
+    ]
+    return dibujo.join('\n')
 }
 
 function juegoTerminado(sender, mensaje, palabra, letrasAdivinadas, intentos) {
-if (intentos === 0) {
-gam.delete(sender)
-return `😵 *¡PERDISTE!*\n\nLa palabra era: *"${palabra}"*\n\n${mostrarAhorcado(intentos)}\n▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬`
+    if (intentos === 0) {
+        gam.delete(sender)
+        return `😵 *لأسف خسرت!*\n\nالكلمة الصحيحة كانت: *"${palabra}"*\n\n${mostrarAhorcado(intentos)}\n━━━━━━━━━━━━━━━━━━━━`
+    }
+
+    if (!mensaje.includes('_')) {
+        const expGanada = palabra.length >= 5 ? Math.floor(Math.random() * 1000) : Math.floor(Math.random() * 350)
+        global.db.data.users[sender].exp += expGanada
+        gam.delete(sender)
+        return `🎉 *مبروووك الفوز!*\n\n🎯 الكلمة الصحيحة: *"${palabra}"*\n🏆 حصلت على: *${expGanada} XP*\n━━━━━━━━━━━━━━━━━━━━`
+    }
+
+    return `🎮 *لعبة المشنقة*\n${mostrarAhorcado(intentos)}\n━━━━━━━━━━━━━━━━━━━━\n\n✍️ *التقدم:* ${mensaje}\n\n📉 المحاولات المتبقية: *${intentos}*\n\nأرسل حرفاً واحداً للاستمرار!`
 }
 
-if (!mensaje.includes('_')) {
-const expGanada = palabra.length >= 8 ? Math.floor(Math.random() * 6500) : Math.floor(Math.random() * 350)
-global.db.data.users[sender].exp += expGanada
-gam.delete(sender)
-return `🎉 *¡FELICIDADES!*\n\n🎯 Palabra correcta: *"${palabra}"*\n🏆 Has ganado: *${expGanada} EXP*\n\n▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬`
+let handler = async (m, { conn, command }) => {
+    const name = await conn.getName(m.sender)
+    if (gam.has(m.sender)) return conn.reply(m.chat, `⚠️ يا ${name}، لديك لعبة قائمة بالفعل! أتممها أولاً.`, m)
+
+    const palabra = elegirPalabraAleatoria()
+    const letrasAdivinadas = []
+    const intentos = intentosMaximos
+    const mensaje = ocultarPalabra(palabra, letrasAdivinadas)
+
+    gam.set(m.sender, { palabra, letrasAdivinadas, intentos })
+    const text = `🪓 *لعبة المشنقة - GOKU BLACK*\n\n✍️ خمن الكلمة التالية:\n${mensaje}\n\n📉 المحاولات المتبقية: *${intentos}*\n\nأرسل حرفاً واحداً لبدء اللعبة!`
+    conn.reply(m.chat, text, m)
 }
 
-return `🎮 *AHORCADO*\n${mostrarAhorcado(intentos)}\n▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬\n\n✍️ *Progreso:* ${mensaje}\n\n📉 Intentos restantes: *${intentos}*\n\n¡Escribe otra letra para continuar!`
+handler.before = async (m, { conn }) => {
+    const juego = gam.get(m.sender)
+    if (!juego || !m.text) return
+    
+    // التحقق من أن المدخل حرف عربي أو إنجليزي واحد فقط
+    if (m.text.length === 1 && /^[\u0600-\u06FFa-zA-Z]$/.test(m.text)) {
+        const { palabra, letrasAdivinadas, intentos } = juego
+        const letra = m.text.toLowerCase()
+
+        if (!letrasAdivinadas.includes(letra)) {
+            letrasAdivinadas.push(letra)
+            if (!palabra.includes(letra)) {
+                juego.intentos -= 1
+            }
+        }
+
+        const mensaje = ocultarPalabra(palabra, letrasAdivinadas)
+        const respuesta = juegoTerminado(m.sender, mensaje, palabra, letrasAdivinadas, juego.intentos)
+
+        if (juego.intentos === 0 || !mensaje.includes('_')) {
+            conn.reply(m.chat, respuesta, m)
+        } else {
+            const letrasErradas = letrasAdivinadas.filter((letra) => !palabra.includes(letra)).join(', ')
+            gam.set(m.sender, { ...juego })
+            conn.reply(m.chat, `${respuesta}\n\n❌ *الحروف الخاطئة:* ${letrasErradas || 'لا يوجد'}\n━━━━━━━━━━━━━━━━━━━━`, m)
+        }
+    } else if (gam.has(m.sender) && m.text.length > 1) {
+        // تنبيه المستخدم إذا أرسل أكثر من حرف وهو في اللعبة
+        // لا نفعل شيئاً هنا ليتجاهل البوت الرسائل الطويلة
+    }
 }
 
-let handler = async (m, {conn}) => {
-const users = global.db.data.users[m.sender]
-if (gam.has(m.sender)) return conn.reply(m.chat, '⚠️ Ya tienes un juego en curso. ¡Termina ese primero!', m)
-
-const palabra = elegirPalabraAleatoria()
-const letrasAdivinadas = []
-const intentos = intentosMaximos
-const mensaje = ocultarPalabra(palabra, letrasAdivinadas)
-
-gam.set(m.sender, {palabra, letrasAdivinadas, intentos})
-const text = `🪓 *AHORCADO*\n\n✍️ Adivina la palabra:\n${mensaje}\n\n📉 Intentos restantes: *${intentos}*\n\n¡Escribe una letra para comenzar!`
-conn.reply(m.chat, text, m)
-}
-
-handler.before = async (m, {conn}) => {
-const juego = gam.get(m.sender)
-if (!juego) return
-const {palabra, letrasAdivinadas, intentos} = juego
-if (m.text.length === 1 && /^[a-zA-Z]$/.test(m.text)) {
-const letra = m.text.toLowerCase()
-if (!letrasAdivinadas.includes(letra)) {
-letrasAdivinadas.push(letra)
-if (!palabra.includes(letra)) {
-juego.intentos -= 1
-}
-}
-
-const mensaje = ocultarPalabra(palabra, letrasAdivinadas)
-const respuesta = juegoTerminado(m.sender, mensaje, palabra, letrasAdivinadas, juego.intentos)
-
-if (juego.intentos === 0 || !mensaje.includes('_')) {
-conn.reply(m.chat, respuesta, m)
-} else {
-const letrasErradas = letrasAdivinadas.filter((letra) => !palabra.includes(letra)).join(', ')
-gam.set(m.sender, {palabra, letrasAdivinadas, intentos: juego.intentos})
-conn.reply(m.chat, `${respuesta}\n\n❌ *Letras incorrectas usadas:* ${letrasErradas || 'Ninguna'}\n▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬`, m)
-}
-} else {
-conn.reply(m.chat, '⚠️ *Solo puedes enviar una letra a la vez.*', m)
-}
-}
-handler.help = ['ahorcado']
+handler.help = ['مشنقة']
 handler.tags = ['game']
-handler.command = ['ahorcado']
+handler.command = ['مشنقة', 'ahorcado']
 handler.register = true
 
 export default handler

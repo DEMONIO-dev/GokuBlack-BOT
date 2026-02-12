@@ -1,95 +1,71 @@
-let numerosPrefijos, contenido, reply
+let numerosPrefijos, reply
 
 const handler = async (m, {conn, command, text, usedPrefix, isOwner, isROwner, isAdmin}) => {
-if (!isOwner || !isROwner || !isAdmin) return m.reply(mid.mAdvertencia + '*No tienes permisos para usar este comando*')
+// التحقق من الصلاحيات (للمالك والمشرفين فقط)
+if (!(isOwner || isROwner || isAdmin)) return m.reply('🌑 *تنبيه:* هذا الأمر مخصص لقادة جيش الجحيم فقط.')
 
 if (!text || !/\d/.test(text)) {
 m.reply(
-mid.mInfo +
-`Agrega el prefijo del código de país, etiqueta o escribe el número de un usuario específico.\n\n> Si son varios, sepáralos por coma (,)\n\n*Ejemplo:*\n- *${usedPrefix + command}* +57\n- *${usedPrefix + command}* +57, +212, @tag, +num\n\n${mid.mAdvertencia}> *Al configurar esto, se eliminarán los usuarios con prefijos configurados o números específicos; ya sea cuando alguien ingrese o cuando escriba en el grupo*`
+`🌑 *رادار غوكو بلاك للأرقام الوهمية* 🌑\n\nقم بكتابة كود الدولة أو الأرقام التي تريد حظرها من الجروب.\n\n*مثال:*\n- *${usedPrefix + command}* +212\n- *${usedPrefix + command}* +1, +44, +92\n\n⚠️ *ملاحظة:* بمجرد ضبط هذه الأرقام، سيقوم **GOKU BLACK BOT MD** بمحو أي فاني يحمل هذا الرقم فور دخوله أو كتابته لأي رسالة.`
 )
 return
 }
-await obtenerPrefijos(text)
+
+// معالجة الأرقام المدخلة
+const prefijos = text.split(',').map((p) => p.trim())
+numerosPrefijos = prefijos.map((p) => parseInt(p.replace(/\D/g, ''), 10)).filter((v, i, self) => !isNaN(v) && self.indexOf(v) === i)
 
 let chat = global.db.data.chats[m.chat]
-if (chat.sCondition && chat.sCondition.length > 0) {
-reply = (
-await conn.reply(
-m.chat,
-mid.mInfo +
-`> *Hemos encontrado prefijos/números ya configurados*
-*Reciente:* \`\`\`${chat.sCondition.map((prefijo) => `+${prefijo}`).join(', ')}\`\`\`
-*Existente:* \`\`\`${chat.sCondition.join(', ')}\`\`\`\n
-*Responde a este mensaje eligiendo un número para:*
-\`\`\`[1]\`\`\` \`Combinar\` _Se juntarán los prefijos existentes con los recientes._\n
-\`\`\`[2]\`\`\` \`Reemplazar\` _Se eliminarán los prefijos existentes para agregar los recientes._\n
-\`\`\`[3]\`\`\` \`Eliminar\` _Se usarán los prefijos predeterminados, eliminando los existentes y recientes._\n
-\`\`\`[4]\`\`\` \`Cancelar\` _No se realizarán cambios._`,
-m
-)
-).key.id
+if (!chat.sCondition) chat.sCondition = []
+
+if (chat.sCondition.length > 0) {
+let txt = `🌑 *تم رصد قائمة أهداف سابقة:*
+*الأهداف الحالية:* \`\`\`${chat.sCondition.map((p) => `+${p}`).join(', ')}\`\`\`
+*الأهداف الجديدة:* \`\`\`${numerosPrefijos.map((p) => `+${p}`).join(', ')}\`\`\`\n
+*قم بالرد على هذه الرسالة برقم الخيار المطلوب:*
+\`\`\`[1]\`\`\` ⚔️ *دمج:* إضافة الأهداف الجديدة للقائمة القديمة.
+\`\`\`[2]\`\`\` 🔄 *استبدال:* مسح القديم واعتماد الأهداف الجديدة فقط.
+\`\`\`[3]\`\`\` 🗑️ *حذف:* مسح جميع الأهداف والعودة للوضع الافتراضي.
+\`\`\`[4]\`\`\` ❌ *إلغاء:* تراجع عن العملية.`
+
+reply = (await conn.reply(m.chat, txt, m)).key.id
+} else {
+chat.sCondition = [...numerosPrefijos]
+m.reply(`✅ *تم تفعيل الرادار:* سيتم الآن ملاحقة أي رقم يبدأ بـ: ${numerosPrefijos.map(p => `+${p}`).join(', ')}`)
+}
 }
 
 handler.before = async function (m, {conn, isOwner, isROwner, isAdmin}) {
 let chat = global.db.data.chats[m.chat]
-if (!chat.sCondition || chat.sCondition.length === 0) {
-return
-}
+if (!chat.sCondition || !reply || m.quoted?.id !== reply) return
 
-if (m.quoted && m.quoted.id === reply && ['a', '1', 'combinar'].includes(m.text.toLowerCase())) {
-if (!isOwner || !isROwner || !isAdmin) return m.reply(mid.mError + '*Esta acción no te corresponde realizar*')
+let txt = m.text.toLowerCase()
+
+if (['1', 'دمج'].includes(txt)) {
 chat.sCondition = [...new Set([...chat.sCondition, ...numerosPrefijos])]
-const prefijosConSigno = chat.sCondition.map((prefijo) => `+${prefijo}`)
-m.reply(mid.mExito + `Los prefijos se han *combinado* correctamente.\n\n*Nueva configuración:* \`\`\`${prefijosConSigno.join(', ')}\`\`\``)
+m.reply(`⚔️ *تم الدمج:* قائمة الإبادة الآن تضم: \`\`\`${chat.sCondition.map(p => `+${p}`).join(', ')}\`\`\``)
+reply = null
 }
 
-if (m.quoted && m.quoted.id === reply && ['b', '2', 'reemplazar'].includes(m.text.toLowerCase())) {
-if (!isOwner || !isROwner || !isAdmin) return m.reply('*Esta acción no te corresponde realizar*')
+if (['2', 'استبدال'].includes(txt)) {
 chat.sCondition = [...numerosPrefijos]
-const prefijosConSigno = chat.sCondition.map((prefijo) => `+${prefijo}`)
-m.reply(mid.mExito + `Los prefijos se han *reemplazado* correctamente.\n\n*Nueva configuración:* \`\`\`${prefijosConSigno.join(', ')}\`\`\``)
+m.reply(`🔄 *تم التحديث:* القائمة الجديدة المعتمدة: \`\`\`${chat.sCondition.map(p => `+${p}`).join(', ')}\`\`\``)
+reply = null
 }
 
-if (m.quoted && m.quoted.id === reply && ['c', '3', 'eliminar'].includes(m.text.toLowerCase())) {
-if (!isOwner || !isROwner || !isAdmin) return m.reply('*Esta acción no te corresponde realizar*')
+if (['3', 'حذف'].includes(txt)) {
 chat.sCondition = []
-m.reply(mid.mExito + 'La configuración personalizada se ha 🗑️ *eliminado* correctamente.\n\n> *Se utilizará la configuración predeterminada*')
+m.reply('🗑️ *تطهير:* تم مسح جميع الأرقام المحظورة من الرادار.')
+reply = null
 }
 
-if (m.quoted && m.quoted.id === reply && ['d', '4', 'cancelar'].includes(m.text.toLowerCase())) {
-if (!isOwner || !isROwner || !isAdmin) return m.reply('*Esta acción no te corresponde realizar*')
-m.reply('*No se realizaron cambios.*')
-return
-}
+if (['4', 'إلغاء'].includes(txt)) {
+m.reply('🌑 تم إلغاء العملية، لم يتغير شيء.')
+reply = null
 }
 }
 
-handler.command = /^(editarantifake|editarfake|editantifake|editfake)$/i
-handler.register = true
+handler.command = /^(editarantifake|editarfake|تعديل_الوهمي|رادار)$/i
 handler.group = true
+handler.admin = true
 export default handler
-
-async function obtenerPrefijos(input) {
-const prefijos = input.split(',').map((prefijo) => prefijo.trim())
-const prefijosLimpios = prefijos.map((prefijo) => {
-let prefijoLimpio = prefijo.replace(/[^0-9+]/g, '')
-if (prefijoLimpio.startsWith('+')) {
-prefijoLimpio = prefijoLimpio.slice(1)
-}
-return `+${prefijoLimpio}`
-})
-numerosPrefijos = prefijosLimpios
-.map((prefijo) => parseInt(prefijo.replace(/\D/g, ''), 10))
-.filter((valor, indice, self) => self.indexOf(valor) === indice)
-
-let chat = global.db.data.chats[m.chat]
-if (!chat.sCondition) {
-chat.sCondition = []
-}
-chat.sCondition.push(...numerosPrefijos)
-chat.sCondition = [...new Set(chat.sCondition)]
-
-const prefijosConSigno = chat.sCondition.map((prefijo) => `+${prefijo}`)
-m.reply(mid.mExito + `Configuración guardada: *${prefijosConSigno.join(', ')}*\n\n> Puede agregar más si desea`)
-}

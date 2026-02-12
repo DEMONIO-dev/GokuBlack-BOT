@@ -2,141 +2,101 @@ import fetch from 'node-fetch'
 import yts from 'yt-search'
 import { createRequire } from 'module'
 const require = createRequire(import.meta.url)
-const { ytmp3 } = require('@hiudyy/ytdl') //
+const { ytmp3 } = require('@hiudyy/ytdl')
 
 const LimitAud = 700 * 1024 * 1024 // 700MB
 
 let handler = async (m, { text, conn, args, usedPrefix, command }) => {
+  let name = await conn.getName(m.sender)
+  
+  // التحقق من الرابط أو اسم البحث
   if (!args[0]) {
-    return conn.reply(
-      m.chat,
-      `${lenguajeGB['smsAvisoMG']()}${mid.smsMalused7}\n*${usedPrefix + command} https://youtu.be/c5gJRzCi0f0*`,
-      fkontak,
-      m
-    )
+    return m.reply(`🥊 *يا ${name}، يرجى إدخال رابط اليوتيوب أو اسم الأغنية!*\n\n*مثال:*\n${usedPrefix + command} https://youtu.be/xxxx`)
   }
 
+  await m.react('⏳')
   
   const yt_play = await search(args.join(' '))
   let youtubeLink = ''
   const arg0 = (args[0] || '').trim()
 
+  // تحديد الرابط المستهدف
   if (isYouTubeUrl(arg0)) {
     youtubeLink = arg0
-  } else if (/^\d+$/.test(arg0)) {
-    const index = parseInt(arg0, 10) - 1
-    if (index >= 0) {
-      if (Array.isArray(global.videoList) && global.videoList.length > 0) {
-        const matchingItem = global.videoList.find((item) => item.from === m.sender)
-        if (matchingItem) {
-          if (index < matchingItem.urls.length) youtubeLink = matchingItem.urls[index]
-          else throw `${lenguajeGB['smsAvisoFG']()}${mid.smsYT} ${matchingItem.urls.length}*`
-        } else {
-          throw `${lenguajeGB['smsAvisoMG']()} ${mid.smsY2(usedPrefix, command)} ${usedPrefix}playlist <texto>*`
-        }
-      } else {
-        throw `${lenguajeGB['smsAvisoMG']()}${mid.smsY2(usedPrefix, command)} ${usedPrefix}playlist <texto>*`
-      }
-    }
   } else {
+    const target = yt_play?.[0]?.url
+    if (!target) throw '❌ لم يتم العثور على نتائج للبحث.'
+    youtubeLink = target
   }
 
-  await conn.reply(m.chat, lenguajeGB['smsAvisoEG']() + mid.smsAud, fkontak, m)
-
-  const [_, qualityArg = '320'] = (text || '').split(' ')
-  const validQualities = ['64', '96', '128', '192', '256', '320']
-  const selectedQuality = validQualities.includes(qualityArg) ? qualityArg : '320' 
+  await m.reply(`🎶 *جاري معالجة الصوت يا ${name}... انتظر قليلاً*`)
 
   try {
-    const target = youtubeLink || yt_play?.[0]?.url
-    if (!target) throw new Error('No se encontró URL válida de YouTube ni resultados de búsqueda.')
-
-    const result = await ytmp3(target)
-
+    // المحاولة الأولى باستخدام مكتبة hiudyy
+    const result = await ytmp3(youtubeLink)
     let audioData = result
     let isDirect = true
-
     let fileSize = 0
+
     if (typeof audioData === 'string') {
       fileSize = await getFileSize(audioData)
       isDirect = false
     }
 
-    const fileName = `${sanitizeFilename(yt_play?.[0]?.title || 'audio')}.mp3`
+    const title = yt_play?.[0]?.title || 'Goku Black Audio'
+    const fileName = `${sanitizeFilename(title)}.mp3`
 
     if (fileSize > LimitAud) {
-      await conn.sendMessage(
-        m.chat,
-        {
-          document: isDirect ? audioData : { url: audioData },
-          mimetype: 'audio/mpeg',
-          fileName
-        },
-        { quoted: m }
-      )
+      // إرسال كمستند إذا كان الملف ضخماً
+      await conn.sendMessage(m.chat, {
+        document: isDirect ? audioData : { url: audioData },
+        mimetype: 'audio/mpeg',
+        fileName,
+        caption: `🥊 *تم الإرسال كمستند لكبر الحجم*\n🎬 *${title}*`
+      }, { quoted: m })
     } else {
-      await conn.sendMessage(
-        m.chat,
-        {
-          audio: isDirect ? audioData : { url: audioData },
-          mimetype: 'audio/mpeg',
-          fileName
-        },
-        { quoted: m }
-      )
+      // إرسال كملف صوتي عادي
+      await conn.sendMessage(m.chat, {
+        audio: isDirect ? audioData : { url: audioData },
+        mimetype: 'audio/mpeg',
+        fileName
+      }, { quoted: m })
     }
-  } catch (e) {
-    console.log(`Error en hiudyy ytmp3`)
-    try {
-      const target = youtubeLink || yt_play?.[0]?.url
-      if (!target) throw new Error('No se encontró URL válida de YouTube ni resultados de búsqueda.')
+    await m.react('✅')
 
-      const sanka = await getFromSanka(target)
+  } catch (e) {
+    console.log(`خطأ في المحاولة الأولى، الانتقال للسيرفر البديل...`)
+    try {
+      // المحاولة الثانية باستخدام سيرفر Sanka
+      const sanka = await getFromSanka(youtubeLink)
       const audioUrl = sanka.download
-      const title = yt_play?.[0]?.title || sanka.title || 'audio'
+      const title = yt_play?.[0]?.title || sanka.title || 'Goku Black Audio'
       const fileName = `${sanitizeFilename(title)}.mp3`
 
-      const fileSize = await getFileSize(audioUrl)
+      await conn.sendMessage(m.chat, {
+        audio: { url: audioUrl },
+        mimetype: 'audio/mpeg',
+        fileName
+      }, { quoted: m })
+      await m.react('✅')
 
-      if (fileSize > LimitAud) {
-        await conn.sendMessage(
-          m.chat,
-          {
-            document: { url: audioUrl },
-            mimetype: 'audio/mpeg',
-            fileName
-          },
-          { quoted: m }
-        )
-      } else {
-        await conn.sendMessage(
-          m.chat,
-          {
-            audio: { url: audioUrl },
-            mimetype: 'audio/mpeg',
-            fileName
-          },
-          { quoted: m }
-        )
-      }
     } catch (e2) {
-      console.log(`❌ Error Sanka Vollerei: ${e2?.message || e2}`)
-      await conn.reply(
-        m.chat,
-        `${lenguajeGB['smsMalError3']()}#report ${lenguajeGB['smsMensError2']()} ${usedPrefix + command}\n\n${wm}`,
-        fkontak,
-        m
-      )
+      console.log(e2)
+      m.reply(`❌ *عذراً يا ${name}، فشل تحميل الصوت. قد يكون الفيديو محمي أو السيرفر متوقف.*`)
+      await m.react('❌')
     }
   }
 }
 
-handler.command = /^audio|fgmp3|dlmp3|getaud|yt(a|mp3)$/i
+handler.help = ['ytmp3']
+handler.tags = ['downloader']
+handler.command = /^(audio|fgmp3|dlmp3|getaud|yta|ytmp3|صوت)$/i
 handler.register = true
+
 export default handler
 
 async function search(query, options = {}) {
-  const search = await yts.search({ query, hl: 'es', gl: 'ES', ...options })
+  const search = await yts.search({ query, hl: 'ar', gl: 'SA', ...options })
   return search.videos
 }
 
@@ -144,9 +104,7 @@ async function getFileSize(url) {
   try {
     const res = await fetch(url, { method: 'HEAD' })
     return parseInt(res.headers.get('content-length') || 0)
-  } catch {
-    return 0
-  }
+  } catch { return 0 }
 }
 
 function sanitizeFilename(name = 'audio') {
@@ -157,25 +115,13 @@ function isYouTubeUrl(u = '') {
   try {
     const { hostname } = new URL(u)
     return /(^|\.)youtube\.com$/.test(hostname) || /(^|\.)youtu\.be$/.test(hostname)
-  } catch {
-    return false
-  }
+  } catch { return false }
 }
 
 async function getFromSanka(youtubeUrl) {
   const endpoint = `https://www.sankavollerei.com/download/ytmp3?apikey=planaai&url=${encodeURIComponent(youtubeUrl)}`
   const res = await fetch(endpoint)
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-
-  const json = await res.json().catch(() => null)
-  if (!json?.status || !json?.result?.download) {
-    throw new Error('Respuesta inválida de Sanka Vollerei')
-  }
-
-  return {
-    download: json.result.download,
-    title: json.result.title,
-    duration: json.result.duration,
-    thumbnail: json.result.thumbnail
-  }
+  const json = await res.json()
+  if (!json?.status) throw 'خطأ في السيرفر البديل'
+  return json.result
 }

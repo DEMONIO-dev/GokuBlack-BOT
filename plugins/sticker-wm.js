@@ -1,50 +1,55 @@
 import { addExif } from '../lib/sticker.js'
-let handler = async (m, {conn, text}) => {
-if (!m.quoted)
-throw '╰⊱❗️⊱ *𝙇𝙊 𝙐𝙎𝙊́ 𝙈𝘼𝙇 | 𝙐𝙎𝙀𝘿 𝙄𝙏 𝙒𝙍𝙊𝙉𝙂* ⊱❗️⊱╮\n\n𝙍𝙀𝙎𝙋𝙊𝙉𝘿𝙀 𝘼𝙇 𝙎𝙏𝙄𝘾𝙆𝙀𝙍 𝙌𝙐𝙀 𝘿𝙀𝙎𝙀𝘼 𝘼𝙂𝙍𝙀𝙂𝘼 𝙐𝙉 𝙋𝘼𝙌𝙐𝙀𝙏𝙀 𝙔 𝙐𝙉 𝙉𝙊𝙈𝘽𝙍𝙀\n𝙍𝙀𝙎𝙋𝙊𝙉𝘿 𝙏𝙊 𝙏𝙃𝙀 𝙎𝙏𝙄𝘾𝙆𝙀𝙍 𝙔𝙊𝙐 𝙒𝘼𝙉𝙏 𝘼𝘿𝘿 𝘼 𝙋𝘼𝘾𝙆𝘼𝙂𝙀 𝘼𝙉𝘿 𝘼 𝙉𝘼𝙈𝙀'
-let stiker = false
-try {
-let [packname, ...author] = text.split('|')
-author = (author || []).join('|')
-let mime = m.quoted.mimetype || ''
-if (!/webp/.test(mime))
-throw '╰⊱❗️⊱ *𝙇𝙊 𝙐𝙎𝙊́ 𝙈𝘼𝙇 | 𝙐𝙎𝙀𝘿 𝙄𝙏 𝙒𝙍𝙊𝙉𝙂* ⊱❗️⊱╮\n\n𝙍𝙀𝙎𝙋𝙊𝙉𝘿𝙀 𝘼𝙇 𝙎𝙏𝙄𝘾𝙆𝙀𝙍 𝙌𝙐𝙀 𝘿𝙀𝙎𝙀𝘼 𝘼𝙂𝙍𝙀𝙂𝘼 𝙐𝙉 𝙋𝘼𝙌𝙐𝙀𝙏𝙀 𝙔 𝙐𝙉 𝙉𝙊𝙈𝘽𝙍𝙀\n𝙍𝙀𝙎𝙋𝙊𝙉𝘿 𝙏𝙊 𝙏𝙃𝙀 𝙎𝙏𝙄𝘾𝙆𝙀𝙍 𝙔𝙊𝙐 𝙒𝘼𝙉𝙏 𝘼𝘿𝘿 𝘼 𝙋𝘼𝘾𝙆𝘼𝙂𝙀 𝘼𝙉𝘿 𝘼 𝙉𝘼𝙈𝙀'
-let img = await m.quoted.download()
-if (!img)
-throw '╰⊱❗️⊱ *𝙇𝙊 𝙐𝙎𝙊́ 𝙈𝘼𝙇 | 𝙐𝙎𝙀𝘿 𝙄𝙏 𝙒𝙍𝙊𝙉𝙂* ⊱❗️⊱╮\n\n𝙍𝙀𝙎𝙋𝙊𝙉𝘿𝙀 𝘼𝙇 𝙎𝙏𝙄𝘾𝙆𝙀𝙍 𝙌𝙐𝙀 𝘿𝙀𝙎𝙀𝘼 𝘼𝙂𝙍𝙀𝙂𝘼 𝙐𝙉 𝙋𝘼𝙌𝙐𝙀𝙏𝙀 𝙔 𝙐𝙉 𝙉𝙊𝙈𝘽𝙍𝙀\n𝙍𝙀𝙎𝙋𝙊𝙉𝘿 𝙏𝙊 𝙏𝙃𝙀 𝙎𝙏𝙄𝘾𝙆𝙀𝙍 𝙔𝙊𝙐 𝙒𝘼𝙉𝙏 𝘼𝘿𝘿 𝘼 𝙋𝘼𝘾𝙆𝘼𝙂𝙀 𝘼𝙉𝘿 𝘼 𝙉𝘼𝙈𝙀'
-stiker = await addExif(img, packname || '', author || '')
-} catch (e) {
-console.error(e)
-if (Buffer.isBuffer(e)) stiker = e
-} finally {
-if (stiker)
-conn.sendFile(
-m.chat,
-stiker,
-'sticker.webp',
-'',
-m,
-true,
-{
-contextInfo: {
-forwardingScore: 200,
-isForwarded: false,
-externalAdReply: {
-showAdAttribution: false,
-title: wm,
-body: '😻 𝗦𝘂𝗽𝗲𝗿 𝗚𝗮𝘁𝗮𝗕𝗼𝘁-𝗠𝗗 - 𝗪𝗵𝗮𝘁𝘀𝗔𝗽𝗽 ',
-mediaType: 2,
-sourceUrl: canal1,
-thumbnail: imagen1
+
+let handler = async (m, { conn, text, usedPrefix, command }) => {
+    // التحقق من وجود ملصق مقتبس
+    if (!m.quoted) throw `*⚠️ يرجى الرد على الملصق الذي تريد سرقته أو تغيير حقوقه*\n\n*مثال:* ${usedPrefix + command} حزمة | حقوق`
+
+    let stiker = false
+    try {
+        // تقسيم النص المدخل (إذا لم يدخل المستخدم نصاً، سيستخدم البوت حقوقك التلقائية)
+        let [packname, ...author] = text.split('|')
+        author = (author || []).join('|')
+
+        // الحقوق الافتراضية للبوت والمطور (إجبارية في حال لم يكتب المستخدم شيئاً)
+        let defaultPackname = 'GOKU BLACK BOT MD 🖤'
+        let defaultAuthor = 'DEMONIO-dev 😈'
+
+        let mime = m.quoted.mimetype || ''
+        if (!/webp/.test(mime)) throw '*❌ عذراً، يجب عليك الرد على ملصق فقط!*'
+
+        let img = await m.quoted.download()
+        if (!img) throw '*❌ فشل تحميل الملصق، حاول مرة أخرى.*'
+
+        // إضافة الحقوق الجديدة للملصق
+        stiker = await addExif(img, packname || defaultPackname, author || defaultAuthor)
+
+    } catch (e) {
+        console.error(e)
+        if (Buffer.isBuffer(e)) stiker = e
+    } finally {
+        if (stiker) {
+            await conn.sendFile(m.chat, stiker, 'sticker.webp', '', m, true, {
+                contextInfo: {
+                    forwardingScore: 200,
+                    isForwarded: false,
+                    externalAdReply: {
+                        showAdAttribution: false,
+                        title: 'GOKU BLACK BOT MD',
+                        body: 'بواسطة: DEMONIO-dev | حقوق مسروقة 😎',
+                        mediaType: 1,
+                        sourceUrl: 'https://github.com/DEMONIO-dev',
+                        thumbnailUrl: 'https://telegra.ph/file/aea15921a50814cf331ae.jpg'
+                    }
+                }
+            }, { quoted: m })
+        } else {
+            throw '*❌ حدث خطأ أثناء محاولة تغيير حقوق الملصق.*'
+        }
+    }
 }
-}
-},
-{quoted: m}
-)
-else throw '╰⊱❗️⊱ *𝙇𝙊 𝙐𝙎𝙊́ 𝙈𝘼𝙇 | 𝙐𝙎𝙀𝘿 𝙄𝙏 𝙒𝙍𝙊𝙉𝙂* ⊱❗️⊱╮\n\n𝙀𝙍𝙍𝙊𝙍 𝘼𝙇𝙂𝙊 𝙎𝘼𝙇𝙄𝙊́ 𝙈𝘼𝙇, 𝙑𝙐𝙀𝙇𝙑𝘼 𝘼𝙇 𝙄𝙉𝙏𝙀𝙉𝙏𝘼 𝘿𝙀 𝙉𝙐𝙀𝙑𝙊\n𝙀𝙍𝙍𝙊𝙍 𝙎𝙊𝙈𝙀𝙏𝙃𝙄𝙉𝙂 𝙒𝙀𝙉𝙏 𝙒𝙍𝙊𝙉𝙂 𝙏𝙊 𝙏𝙍𝙔 𝘼𝙂𝘼𝙄𝙉'
-}
-}
-handler.help = ['wm <packname>|<author>']
+
+handler.help = ['wm <الاسم>|<المؤلف>']
 handler.tags = ['sticker']
-handler.command = /^robar|wm$/i
+handler.command = /^(سرقة|سرقه|حقوقي|robar|wm)$/i
+
 export default handler

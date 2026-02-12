@@ -1,75 +1,69 @@
-// creditos a https://github.com/FG98F
+// تعريب وتطوير بواسطة DEMONIO لـ GOKU BLACK BOT MD
 let handler = async (m, {conn, isPrems}) => {
-//let hasil = Math.floor(Math.random() * 5000)
-let pp = 'https://c4.wallpaperflare.com/wallpaper/991/456/22/sketch-artist-anime-anime-girls-arknights-swire-arknights-hd-wallpaper-preview.jpg'
-let gata = Math.floor(Math.random() * 3000)
-global.db.data.users[m.sender].exp += gata * 1
-let time = global.db.data.users[m.sender].lastwork + 600000
-if (new Date() - global.db.data.users[m.sender].lastwork < 600000)
-throw `*Ya trabajaste, espere unos ${msToTime(time - new Date())} para volver a trabajar!!*`
+    let pp = 'https://c4.wallpaperflare.com/wallpaper/991/456/22/sketch-artist-anime-anime-girls-arknights-swire-arknights-hd-wallpaper-preview.jpg'
+    let user = global.db.data.users[m.sender]
+    
+    // مقدار الخبرة العشوائي (بين 0 و 3000)
+    let gata = Math.floor(Math.random() * 3000)
+    user.exp += gata * 1
+    
+    // وقت الانتظار (10 دقائق)
+    let time = user.lastwork + 600000
+    if (new Date() - user.lastwork < 600000) {
+        throw `*⚠️ لقد عملت بجد مؤخراً، يرجى الانتظار لمدة ${msToTime(time - new Date())} للعودة إلى العمل مجدداً!!*`
+    }
 
-await conn.reply(m.chat, `*${pickRandom(global.work)}* ${gata} XP`, fkontak, pp, m)
-/*conn.sendHydrated(m.chat, wm, `${pickRandom(global.work)} ${gata} XP`, pp, md, '饾檪饾櫈饾櫓饾檭饾櫔饾櫁', null, null, [
-['饾棤 饾棙 饾棥 饾棬 鈽橈笍', `#menu`]
-], m,) */
-global.db.data.users[m.sender].lastwork = new Date() * 1
+    // إرسال رسالة العمل
+    await conn.reply(m.chat, `*⚒️ ${pickRandom(global.work)}* \n\n*💰 المكافأة:* ${gata} XP`, m)
+    
+    user.lastwork = new Date() * 1
 }
-handler.help = ['work']
+
+handler.help = ['عمل']
 handler.tags = ['xp']
-handler.command = ['work', 'trabajar']
-handler.fail = null
-handler.exp = 0
+handler.command = ['work', 'عمل', 'اشتغل']
+
 export default handler
 
 function msToTime(duration) {
-var milliseconds = parseInt((duration % 1000) / 100),
-seconds = Math.floor((duration / 1000) % 60),
-minutes = Math.floor((duration / (1000 * 60)) % 60),
-hours = Math.floor((duration / (1000 * 60 * 60)) % 24)
-hours = hours < 10 ? '0' + hours : hours
-minutes = minutes < 10 ? '0' + minutes : minutes
-seconds = seconds < 10 ? '0' + seconds : seconds
-
-return minutes + ' m ' + seconds + ' s '
+    let seconds = Math.floor((duration / 1000) % 60)
+    let minutes = Math.floor((duration / (1000 * 60)) % 60)
+    return minutes + " دقيقة و " + seconds + " ثانية"
 }
 
 function pickRandom(list) {
-return list[Math.floor(list.length * Math.random())]
+    return list[Math.floor(list.length * Math.random())]
 }
 
+// قائمة المهام المعربة (أضفت لك لمسات حماسية)
 global.work = [
-'Trabajas como cortador de galletas y ganas',
-'Cuidarte el grupo cuando los admin no estaba por eso ganas',
-'Trabaja para una empresa militar privada, ganando',
-'Organiza un evento de cata de vinos y obtiene',
-'Moderaste el grupo cuando GATADIOS no estaba, el pago fue',
-'iba caminando por la calle y que encuentra con',
-'ayudarte con el grupo mientras los admin no estaba el pago fue',
-'Te secuestran y te llevan a un coliseo subterraneo donde luchaste contra monstruos con personas que nunca antes habias conocido. Ganas',
-'Limpias la chimenea y encuentras',
-'Desarrollas juegos para ganarte la vida y ganas',
-'Por que este comando se llama trabajo? Ni siquiera estas haciendo nada relacionado con el trabajo. Sin embargo, ganas',
-'Trabajaste en la oficina horas extras por',
-'Trabajas como secuestrador de novias y ganas',
-'Alguien vino y representa una obra de teatro. Por mirar te dieron',
-'Compraste y vendiste articulos y Ganaste',
-'Trabajas en el restaurante de la abuela como cocinera y ganas',
-'Trabajas 10 minutos en un Pizza Hut local. Ganaste',
-'Trabajas como escritor(a) de galletas de la fortuna y ganas',
-'Ves a alguien luchando por subir una caja a su auto, te apresuras a ayudarlo antes de que se lastime. Despues de ayudarlos, amablemente te dan',
-'Desarrollas juegos para ganarte la vida y ganas',
-'Ganas un concurso de comer chili picante. El premio es',
-'Trabajas todo el dia en la empresa por',
-'Ayudas a moderar el grupo de GataDios por',
-'Diseñaste un logo para FG por',
-'Moderaste el grupo cuando GataDios no estaba, el pago fue',
-'Trabajaste lo mejor que pudo en una imprenta que estaba contratando y gana su bien merecido!',
-'Trabajas como podador de arbustos para FG98 y ganas',
-'La demanda de juegos para dispositivos moviles ha aumentado, por lo que creas un nuevo juego lleno de micro-transacciones. Con tu nuevo juego ganas un total de',
-'Trabajas como actor de voz para Bob Esponja y te las arreglaste para ganar',
-'Estabas cultivando y Ganaste',
-'Trabajas como constructor de castillos de arena y ganas',
-'Trabajaste y Ganaste',
-'Trabajas como artista callejera y ganas',
-'Hiciste trabajo social por una buena causa! por tu buena causa Recibiste'
+    'عملت كمخبز وصنعت بسكويت لذيذ وحصلت على',
+    'قمت بحماية المجموعة في غياب المشرفين واستحققت مكافأة',
+    'عملت لدى شركة عسكرية خاصة في مهمة سرية وربحت',
+    'قمت بتنظيم حدث كبير وحصلت على أرباح',
+    'راقبت المجموعة في غياب القائد وكان أجرك',
+    'كنت تمشي في الشارع ووجدت بالصدفة',
+    'ساعدت في تطوير البوت وحصلت على مكافأة برمجية قيمتها',
+    'تم اختطافك واضطررت للقتال في حلبة غامضة ضد الوحوش ونجوت بـ',
+    'قمت بتنظيف المدخنة القديمة ووجدت بداخلها',
+    'قمت بتطوير لعبة فيديو ناجحة وربحت منها',
+    'لماذا يسمى هذا العمل؟ أنت فقط تستمتع بوقتك! ومع ذلك حصلت على',
+    'عملت ساعات إضافية في المكتب وحصلت على',
+    'ساعدت شخصاً في العثور على هاتفه المفقود وأعطاك',
+    'شاركت في عرض مسرحي رائع وحصلت على مبلغ',
+    'قمت ببيع وشراء بعض العناصر النادرة وربحت',
+    'عملت في مطعم الجدة كطباخ محترف وحصلت على',
+    'عملت في مطعم بيتزا محلي لمدة 10 دقائق وربحت',
+    'عملت ككاتب لقصص قصيرة وحصلت على',
+    'ساعدت شخصاً في حمل حقائب ثقيلة وشكرك بـ',
+    'فزت في مسابقة أكل الفلفل الحار والجائزة كانت',
+    'صممت شعاراً احترافياً لأحد العملاء وكان أجرك',
+    'عملت في مطبعة الكتب بجهد كبير وحصلت على أجر مستحق',
+    'قمت بقص شجيرات الحديقة ببراعة وحصلت على',
+    'زادت الطلبات على الألعاب فأنشأت لعبة جديدة وحققت',
+    'عملت كمؤدي صوتي لشخصية كرتونية مشهورة وربحت',
+    'قمت بالزراعة في حديقتك وحصدت ثماراً قيمتها',
+    'بنيت قلعة رملية عملاقة على الشاطئ وأعجب بها الناس فأعطوك',
+    'عملت كفنان شارع ورسمت لوحات رائعة وحصلت على',
+    'قمت بعمل تطوعي لجمعية خيرية وحصلت على مكافأة معنوية و'
 ]

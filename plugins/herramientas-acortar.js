@@ -1,19 +1,28 @@
 import axios from 'axios'
+
 let handler = async (m, {conn, text, usedPrefix, command}) => {
-if (!text) throw `${mg}${mid.smsAcorta}`
-try {
-let json = await axios.get(`https://tinyurl.com/api-create.php?url=${encodeURIComponent(text)}`)
-if (!json.data) throw json
-let hasil = `${mid.smsAcorta2(text)}\n*${json.data}*`.trim()
-m.reply(hasil)
-} catch (e) {
-await conn.reply(m.chat, `${lenguajeGB['smsMalError3']()}#report ${lenguajeGB['smsMensError2']()} ${usedPrefix + command}\n\n${wm}`, fkontak, m)
-console.log(`❗❗ ${lenguajeGB['smsMensError2']()} ${usedPrefix + command} ❗❗`)
-console.log(e)
+    // التحقق من إدخال الرابط
+    if (!text) throw `*⚠️ تنبيه:* يرجى إدخال الرابط الذي تريد تقصيره.\n\n*مثال:* ${usedPrefix + command} https://www.google.com`
+
+    try {
+        // طلب تقصير الرابط من API
+        let json = await axios.get(`https://tinyurl.com/api-create.php?url=${encodeURIComponent(text)}`)
+        
+        if (!json.data) throw 'خطأ في الاستجابة'
+
+        let hasil = `✅ *تم تقصير الرابط بنجاح:*\n\n*الرابط المختصر:*\n${json.data}`.trim()
+        
+        m.reply(hasil)
+
+    } catch (e) {
+        console.log(e)
+        await m.reply(`❌ *خطأ:* تأكد من أن الرابط صحيح ويبدأ بـ http أو https.`)
+    }
 }
-}
-handler.help = ['tinyurl', 'acortar'].map((v) => v + ' <link>')
+
+handler.help = ['short <link>']
 handler.tags = ['tools']
-handler.command = /^(tinyurl|short|acortar|corto)$/i
-handler.fail = null
+// إضافة "قصير" و "تقصير" كأوامر عربية
+handler.command = /^(tinyurl|short|acortar|corto|قصير|تقصير|رابط)$/i
+
 export default handler

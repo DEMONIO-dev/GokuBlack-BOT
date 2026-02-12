@@ -1,39 +1,40 @@
-let handler = async (m, {conn, text}) => {
-function no(number) {
-return number.replace(/\s/g, '').replace(/([@+-])/g, '')
-}
-text = no(text)
+let handler = async (m, {conn, text, usedPrefix, command}) => {
+    let who
+    // تحديد المستخدم سواء بالمنشن أو الرد أو كتابة الرقم
+    if (m.isGroup) who = m.mentionedJid[0] ? m.mentionedJid[0] : m.quoted ? m.quoted.sender : text ? (text.replace(/[^0-9]/g, '') + '@s.whatsapp.net') : false
+    else who = m.chat
 
-if (isNaN(text)) {
-var number = text.split`@`[1]
-} else if (!isNaN(text)) {
-var number = text
+    if (!who) return conn.reply(m.chat, `*⚠️ يرجى منشن المستخدم، أو الرد على رسالته، أو كتابة رقمه لفك الحظر عنه.*\n\n*مثال:*\n${usedPrefix + command} @tag`, m)
+
+    let user = global.db.data.users[who]
+    let number = who.split('@')[0]
+
+    try {
+        // التأكد من وجود المستخدم في قاعدة البيانات ومن أنه محظور فعلاً
+        if (!user) return conn.reply(m.chat, `*🥺 هذا المستخدم غير مسجل في قاعدة بيانات GOKU BLACK BOT MD.*`, m)
+        if (!user.banned) return conn.reply(m.chat, `*✨ المستخدم @${number} ليس محظوراً بالفعل.*`, m, { mentions: [who] })
+
+        // فك الحظر
+        user.banned = false
+        
+        let response = `*✅ تمت العملية بنجاح!*
+        
+*👤 المستخدم:* @${number}
+*🔓 الحالة:* تم فك الحظر عنه بنجاح.
+*📢 إشعار:* يمكنه الآن استخدام أوامر البوت مرة أخرى.`
+
+        await conn.reply(m.chat, response, m, { mentions: [who] })
+
+    } catch (e) {
+        console.error(e)
+        m.reply(`*❌ حدث خطأ أثناء محاولة فك الحظر عن المستخدم.*`)
+    }
 }
 
-if (!text && !m.quoted) return conn.reply(m.chat, '*ETIQUETE AL USUARIO, ESCRIBA SU NUMERO O RESPONDA AL MENSAJE PARA DESBANEAR*', m)
-if (isNaN(number)) return conn.reply(m.chat, '*EL NÚMERO QIE INGRESÓ NO ES VÁLIDO PARA DESBANEAR*', m)
-try {
-if (text) {
-var user = number + '@s.whatsapp.net'
-} else if (m.quoted.sender) {
-var user = m.quoted.sender
-} else if (m.mentionedJid) {
-var user = number + '@s.whatsapp.net'
-}
-} catch (e) {
-} finally {
-let groupMetadata = m.isGroup ? await conn.groupMetadata(m.chat) : {}
-let participants = m.isGroup ? groupMetadata.participants : []
-let users = m.isGroup ? participants.find((u) => u.jid == user) : {}
-let number = user.split('@')[0]
-
-global.global.db.data.users[user].banned = false
-conn.reply(m.chat, `*@${number} HA SIDO DESBANEADO(A) DE LA BASE DE DATOS*`, null, {mentions: [user]})
-}
-}
-
+handler.help = ['unbanuser']
 handler.tags = ['owner']
-handler.command = ['desbanearuser', 'desbanearusuario', 'desbanear']
-handler.owner = true
+// تعريب الأوامر
+handler.command = /^(desbanear|unbanuser|فك_حظر|الغاء_الحظر)$/i
+handler.owner = true // خاص بـ DEMONIO فقط
 
 export default handler

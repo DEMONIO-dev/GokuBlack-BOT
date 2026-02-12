@@ -1,17 +1,24 @@
-let handler = async (m, {conn}) => {
+let handler = async (m, {conn, usedPrefix, command}) => {
 try {
+// جلب كود الدعوة الخاص بالمجموعة
 let res = await conn.groupInviteCode(m.chat)
 let link = 'https://chat.whatsapp.com/' + res
-await conn.reply(m.chat, `${link}`, m)
+
+// إرسال الرابط مباشرة
+await conn.reply(m.chat, `🔗 *رابط المجموعة:*\n${link}`, m)
+
 } catch (e) {
-await conn.reply(m.chat, `${lenguajeGB['smsMalError3']()}#report ${lenguajeGB['smsMensError2']()} ${usedPrefix + command}\n\n${wm}`, fkontak, m)
-console.log(`❗❗ ${lenguajeGB['smsMensError2']()} ${usedPrefix + command} ❗❗`)
+// رسالة الخطأ في حال لم يكن البوت مشرفاً أو حدث خلل
 console.log(e)
+await conn.reply(m.chat, `❌ *فشل استخراج الرابط:*\nتأكد أن البوت مشرف في المجموعة.`, m)
 }
 }
+
 handler.help = ['linkgroup']
 handler.tags = ['group']
-handler.command = /^enlace|link(gro?up)?$/i
+// إضافة "رابط" كأمر عربي مباشر
+handler.command = /^(enlace|link|رابط|لينك)$/i
 handler.group = true
 handler.botAdmin = true
+
 export default handler

@@ -1,70 +1,70 @@
 import axios from 'axios'
 import fetch from 'node-fetch'
 import cheerio from 'cheerio'
+
 const handler = async (m, {conn, text, usedPrefix, command}) => {
-if (!text) throw `${lenguajeGB['smsAvisoMG']()}${mid.smsMalused}\n*${usedPrefix + command} Universe*`
-wikipedia(`${text}`)
-.then((res) => {
-conn.reply(m.chat, `${mid.buscador9}\n\n` + res.result.isi, fkontak, {
+if (!text) throw `*⚠️ ماذا تريد أن تبحث عنه في ويكيبيديا؟*\n\n*مثال:*\n${usedPrefix + command} غوكو`
+
+try {
+await m.reply('⌛ *جاري البحث في ويكيبيديا العربية...*')
+
+let res = await wikipedia(text)
+
+// هنا التعديل الذي طلبته للتحكم في الصورة والرابط والوصف الذي يظهر مع الرسالة
+await conn.reply(m.chat, `🔍 *نتائج ويكيبيديا لـ:* ${text}\n\n` + res.result.isi, m, {
 contextInfo: {
 externalAdReply: {
 mediaUrl: null,
 mediaType: 1,
-description: null,
-title: '𝙂𝙖𝙩𝙖𝘽𝙤𝙩-𝙈𝘿 | 𝙒𝙞𝙠𝙞𝙥𝙚𝙙𝙞𝙖',
-body: '𝗦𝘂𝗽𝗲𝗿 𝗪𝗵𝗮𝘁𝘀𝗔𝗽𝗽 𝗕𝗼𝘁 🐱❤️',
+description: 'تطوير: DEMONIO',
+title: 'GOKU BLACK BOT MD | WIKIPEDIA', // عنوان المعاينة
+body: 'أقوى بوت واتساب عربي 🥊', // نص صغير تحت العنوان
 previewType: 0,
-thumbnail: imagen2,
-sourceUrl: accountsgb
+thumbnail: await (await fetch(res.result.thumb)).buffer(), // صورة المقال من ويكيبيديا
+sourceUrl: 'https://github.com/DEMONIO' // ضع رابط قناتك أو حسابك هنا
 }
 }
 })
-})
-.catch((e) => {
-conn.reply(m.chat, `${lenguajeGB['smsMalError3']()}#report ${lenguajeGB['smsMensError2']()} ${usedPrefix + command}\n\n${wm}`, fkontak, m)
-console.log(`❗❗ ${lenguajeGB['smsMensError2']()} ${usedPrefix + command} ❗❗`)
+
+} catch (e) {
+await m.reply('*❌ عذراً، لم يتم العثور على معلومات حول هذا الموضوع.*')
 console.log(e)
-handler.limit = false
-})
 }
-handler.help = ['wikipedia'].map((v) => v + ' <apa>')
+}
+
+handler.help = ['wikipedia'].map((v) => v + ' <البحث>')
 handler.tags = ['internet']
-handler.command = /^(wiki|wikipedia)$/i
-handler.exp = 40
+handler.command = /^(wiki|wikipedia|ويكي|ويكيبيديا)$/i
 handler.level = 3
 handler.limit = 1
 handler.register = true
+
 export default handler
 
+// دالة جلب المعلومات من ويكيبيديا العربية
 async function wikipedia(querry) {
 try {
-const link = await axios.get(`https://es.wikipedia.org/wiki/${querry}`)
+// تم تغيير النطاق من es (إسباني) إلى ar (عربي)
+const link = await axios.get(`https://ar.wikipedia.org/wiki/${encodeURIComponent(querry)}`)
 const $ = cheerio.load(link.data)
 const judul = $('#firstHeading').text().trim()
-const thumb =
-$('#mw-content-text').find('div.mw-parser-output > div:nth-child(1) > table > tbody > tr:nth-child(2) > td > a > img').attr('src') ||
-'//i.ibb.co/nzqPBpC/http-error-404-not-found.png'
+const thumb = $('#mw-content-text img').attr('src') || '//i.ibb.co/nzqPBpC/http-error-404-not-found.png'
+
 const isi = []
-$('#mw-content-text > div.mw-parser-output').each(function (rayy, Ra) {
-const penjelasan = $(Ra).find('p').text().trim()
-isi.push(penjelasan)
+$('#mw-content-text > div.mw-parser-output p').each(function (rayy, Ra) {
+const penjelasan = $(Ra).text().trim()
+if (penjelasan.length > 10) isi.push(penjelasan)
 })
-for (const i of isi) {
-const data = {
+
+return {
 status: link.status,
 result: {
 judul: judul,
 thumb: 'https:' + thumb,
-isi: i
+isi: isi[0] || 'لم يتم العثور على نص توضيحي.'
 }
-}
-return data
 }
 } catch (err) {
-const notFond = {
-status: link.status,
-Pesan: eror
-}
-return notFond
+return { status: 404, result: { isi: 'خطأ في البحث.' } }
 }
 }

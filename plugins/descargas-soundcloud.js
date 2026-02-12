@@ -1,84 +1,71 @@
 import axios from 'axios'
-let handler = async (m, {command, args, text, usedPrefix}) => {
-if (!text) throw 'Ingresa el nombre de la canción a buscar'
-try {
-if (command.toLowerCase() !== 'soundcloudr') {
-let response = await axios.get(`https://m.soundcloud.com/search/sounds?q=${text}`)
-let data = response.data
-let regex = /(?<="permalink_url":")[^"]*/g
-let urls = data.match(regex)
 
-let regex2 = /(?<="permalink":")[^"]*/g
-let nombres = data.match(regex2)
+let handler = async (m, { command, args, text, usedPrefix, conn }) => {
+    let name = await conn.getName(m.sender)
+    
+    if (!text) throw `🥊 *يا ${name}، يرجى إدخال اسم الأغنية للبحث عنها في SoundCloud!*`
 
-let listSections = []
-for (let index = 0; index < urls.length; index++) {
-let counts = urls[index].split('/').length - 1
-if (counts > 3) {
-listSections.push({
-rows: [
-{
-header: `Music ${index + 1}`,
-title: '',
-description: `${nombres[index]}\n`,
-id: `${usedPrefix}soundcloudr ${urls[index]}`
-}
-]
-})
-}
-}
+    await m.react('🎧')
 
-return await conn.sendList(m.chat, `${htki} *𝙍𝙀𝙎𝙐𝙇𝙏𝘼𝘿𝙊𝙎* ${htka}\n`, `\n𝘽𝙪𝙨𝙦𝙪𝙚𝙙𝙖 𝙙𝙚: ${text}`, '𝗕 𝗨 𝗦 𝗖 𝗔 𝗥', listSections, fkontak)
-}
+    try {
+        // إذا كان المستخدم يطلب التحميل المباشر لرابط
+        if (command.toLowerCase() === 'soundcloudr' || text.includes('soundcloud.com')) {
+            let link = text.includes('soundcloudr') ? args[0] : text
+            
+            const { data: api } = await axios.get(`${apis}/download/soundcloud?url=${encodeURIComponent(link)}`, { timeout: 25000 })
 
-try {
-const {data: api} = await axios.get(`${apis}/download/soundcloud?url=${encodeURIComponent(text)}`, {timeout: 25000})
+            if (!api?.status || !api?.data?.download) throw new Error('فشل جلب رابط التحميل')
 
-if (!api?.status || !api?.data?.download) throw new Error('No se pudo obtener el enlace de descarga.')
+            const { download: ddlink, title: ddname, image: portada, author: autor } = api.data
 
-const ddlink = api.data.download
-const ddname = api.data.title
-const portada = api.data.image
-const scLink = api.data.link
-const autor = api.data.author
+            let cap = `✨ *جاري تحميل أغنيتك يا ${name}...*\n\n🎵 *العنوان:* ${ddname}\n👤 *الفنان:* ${autor || 'غير معروف'}\n🚀 *GOKU BLACK BOT MD*`
+            
+            await conn.sendMessage(m.chat, { image: { url: portada }, caption: cap }, { quoted: m })
 
-await delay(2000)
-await conn.sendMessage(m.chat, {image: {url: portada}, caption: `Espera por favor...\n\nEnviando: ${ddname}\n\n${wm}`}, {quoted: m})
+            return await conn.sendMessage(m.chat, {
+                audio: { url: ddlink },
+                fileName: `${ddname}.mp3`,
+                mimetype: 'audio/mpeg',
+                contextInfo: {
+                    externalAdReply: {
+                        title: ddname,
+                        body: autor || 'SoundCloud Downloader',
+                        renderLargerThumbnail: true,
+                        showAdAttribution: false,
+                        mediaType: 1,
+                        thumbnailUrl: portada,
+                        sourceUrl: link
+                    }
+                }
+            }, { quoted: m })
+        }
 
-await delay(15000)
-await conn.sendMessage(
-m.chat,
-{
-audio: {url: ddlink},
-fileName: `${ddname}.mp3`,
-mimetype: 'audio/mpeg',
+        // نظام البحث المباشر (لأنه الأسرع والأكثر استقراراً حالياً)
+        let searchApi = `https://api.dorratz.com/v2/soundcloud?q=${encodeURIComponent(text)}`
+        const res = await axios.get(searchApi)
+        const data = res.data
 
-contextInfo: {
-externalAdReply: {
-title: ddname,
-body: autor || '',
-renderLargerThumbnail: true,
-showAdAttribution: true,
-mediaType: 1,
-thumbnailUrl: portada,
-sourceUrl: scLink || ddlink
-}
-}
-},
-{quoted: m}
-)
-} catch (e) {
-console.log('❌ soundcloud dl error:', e?.message || e)
-await m.reply('❌ Ocurrió un error al procesar tu solicitud.')
-}
-} catch (e) {
-return await m.reply('❌ Ocurrió un error al procesar tu solicitud.')
-}
+        if (!data || data.length === 0) throw 'لم يتم العثور على نتائج'
+
+        // اختيار النتيجة الأولى تلقائياً للتحميل (أو يمكنك تخصيصها لعرض خيارات)
+        let firstResult = data[0].url || data[0].link
+        let trackName = data[0].title
+
+        await m.reply(`🔍 *بحثت لك عن:* ${text}\n🎵 *وجدت:* ${trackName}\n⏳ *جاري المعالجة...*`)
+        
+        // إعادة توجيه الأمر للتحميل
+        return conn.reply(m.chat, `${usedPrefix}soundcloudr ${firstResult}`, m)
+
+    } catch (e) {
+        console.log(e)
+        m.reply(`❌ *عذراً يا ${name}، حدث خطأ أثناء معالجة طلبك. تأكد من اسم الأغنية أو الرابط.*`)
+    }
 }
 
-handler.command = /^(soundcloud|soundcloudr)$/i
+handler.help = ['soundcloud']
+handler.tags = ['downloader']
+handler.command = /^(soundcloud|soundcloudr|ساوند)$/i
 handler.limit = 1
 handler.register = true
-export default handler
 
-const delay = (time) => new Promise((res) => setTimeout(res, time))
+export default handler

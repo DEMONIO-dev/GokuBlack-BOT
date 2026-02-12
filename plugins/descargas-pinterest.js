@@ -1,58 +1,64 @@
 import axios from 'axios'
 
-let handler = async (m, {conn, text, usedPrefix, command}) => {
-if (!text) throw `${lenguajeGB['smsAvisoMG']()} ${mid.smsMalused7}\n*${usedPrefix + command} gata | cat*`
+let handler = async (m, { conn, text, usedPrefix, command }) => {
+    let name = await conn.getName(m.sender)
+    
+    if (!text) throw `🥊 *يا ${name}، يرجى إدخال كلمة للبحث أو رابط بينتريست (Pinterest)!*\n\n*مثال:*\n${usedPrefix + command} Anime\n${usedPrefix + command} https://pin.it/xxxxx`
 
-m.react('🔎')
+    m.react('🔎')
 
-if (/^https?:\/\/[^\s]+$/i.test(text)) {
-try {
-let {data} = await axios.get(`${global.APIs.stellar.url}/dow/pinterest?url=${text}&key=${global.APIs.stellar.key}`)
-if (!data?.data) throw null
+    // إذا كان المدخل رابطاً، نقوم بالتحميل المباشر
+    if (/^https?:\/\/[^\s]+$/i.test(text)) {
+        try {
+            let { data } = await axios.get(`${global.APIs.stellar.url}/dow/pinterest?url=${text}&key=${global.APIs.stellar.key}`)
+            if (!data?.data) throw null
 
-const file = {
-type: data.data.format.includes('mp4') ? 'video' : 'image',
-url: data.data.dl,
-caption: `💞 *${data.data.title || '-'}*\n💖 ${lenguajeGB.tipo || 'Tipo'}: ${data.data.format.includes('mp4') ? 'Video' : 'Imagen'}`
+            const isVideo = data.data.format.includes('mp4')
+            const fileType = isVideo ? 'video' : 'image'
+            
+            let caption = `✨ *تم التحميل بنجاح*\n📌 *العنوان:* ${data.data.title || '-'}\n🚀 *النوع:* ${isVideo ? 'فيديو' : 'صورة'}`
+
+            await conn.sendMessage(m.chat, { [fileType]: { url: data.data.dl }, caption: caption }, { quoted: m })
+            return m.react('✅')
+        } catch {
+            return m.reply('❌ *عذراً يا ${name}، فشل تحميل هذا الرابط.*')
+        }
+    }
+
+    // إذا كان المدخل نصاً، نقوم بالبحث
+    const apis = [
+        `https://api.dorratz.com/v2/pinterest?q=${encodeURIComponent(text)}`,
+        `https://api.siputzx.my.id/api/s/pinterest?query=${encodeURIComponent(text)}`,
+        `${global.APIs.stellar.url}/search/pinterest?query=${encodeURIComponent(text)}&key=${global.APIs.stellar.key}`
+    ]
+
+    for (const api of apis) {
+        try {
+            const res = await axios.get(api)
+            const data = res.data?.data || res.data
+            
+            if (Array.isArray(data) && data.length > 0) {
+                const r = data[Math.floor(Math.random() * data.length)] // اختيار نتيجة عشوائية لزيادة التنوع
+                const url = r.hd || r.image || r.images_url || r.pin
+                
+                if (!url) continue
+                
+                let caption = `🖼️ *نتائج البحث عن:* ${text}\n👤 *بواسطة:* ${r.fullname || r.upload_by || 'غير معروف'}\n🚀 *GOKU BLACK BOT*`
+                
+                await conn.sendMessage(m.chat, { image: { url }, caption }, { quoted: m })
+                return m.react('✅')
+            }
+        } catch {
+            continue
+        }
+    }
+
+    return m.reply(`❌ *عذراً يا ${name}، لم يتم العثور على نتائج للبحث عن: ${text}*`)
 }
 
-await conn.sendMessage(m.chat, {[file.type]: {url: file.url}, caption: file.caption}, {quoted: m})
-return m.react('✅')
-} catch {
-return conn.reply(m.chat, lenguajeGB.smsAvisoFallo || '❌ No se pudo procesar ese enlace.', m)
-}
-}
-
-const apis = [
-`${global.APIs.stellar.url}/search/pinterest?query=${text}&key=${global.APIs.stellar.key}`,
-`https://api.dorratz.com/v2/pinterest?q=${text}`,
-`https://api.siputzx.my.id/api/s/pinterest?query=${text}`,
-`https://api.betabotz.eu.org/api/search/pinterest?query=${text}`
-]
-
-for (const api of apis) {
-try {
-const res = await axios.get(api)
-const data = res.data?.data || res.data
-if (Array.isArray(data) && data.length > 0) {
-const r = data[0]
-const url = r.hd || r.image || r.images_url
-if (!url) continue
-const caption = `🐞 ${r.title || r.fullname || text}\n🎋 ${lenguajeGB.autor || 'Autor'}: ${r.full_name || r.upload_by || r.name || 'Desconocido'}`
-await conn.sendMessage(m.chat, {image: {url}, caption}, {quoted: m})
-return m.react('✅')
-}
-} catch {
-continue
-}
-}
-
-return conn.reply(m.chat, lenguajeGB.smsAvisoFallo || '❌ No se encontraron resultados.', m)
-}
-
-handler.help = ['pinterest <consulta|enlace>']
+handler.help = ['pinterest']
 handler.tags = ['internet']
-handler.command = /^(pinterest(dl)?|dlpinterest)$/i
+handler.command = /^(pinterest|بينت|بينتريست|pin)$/i
 handler.money = 30
 
 export default handler

@@ -1,32 +1,50 @@
-// Bin Info ミ⁠●⁠﹏⁠☉⁠ミ
+// فحص بيانات البين بواسطة GOKU BLACK BOT MD
 import request from 'request'
 
 let handler = async (m, {command, args, text, usedPrefix}) => {
-if (!text) throw 'Ingresa un bin ej .bin xxxxxx'
-request(`https://bins.antipublic.cc/bins/${text.slice(0, 6)}`, (error, response, body) => {
-if (body.includes('Invalid BIN') || body.includes('not found.') || body.includes('Error code 521') || body.includes('cloudflare')) {
-m.reply('Bin inválido o no se encontró Bin')
-} else {
-const js = JSON.parse(body)
-const binnn = js['bin']
-const brand = js['brand']
-const country = js['country']
-const country_name = js['country_name']
-const country_flag = js['country_flag']
-const country_currencies = js['country_currencies'][0]
-const bank = js['bank']
-const level = js['level']
-const type = js['type']
-const info = `•Bin -»  ${text.slice(0, 6)}
-•Tipo -»  ${type} - ${brand} - ${level} 
-•Banco -»  ${bank} 
-•País -»  ${country_name} ${country_flag} ${country_currencies}
-${wm}`
-m.reply(info)
-}
-})
+    // التحقق من إدخال الأرقام الستة الأولى (البين)
+    if (!text) throw `*⚠️ تنبيه:* يرجى إدخال أرقام البين الستة الأولى.\n\n*مثال:* \n*${usedPrefix + command}* 457173`
+
+    // تنظيف النص للحصول على أول 6 أرقام فقط
+    let bin = text.replace(/\D/g, '').slice(0, 6)
+    if (bin.length < 6) throw '*❌ خطأ:* البين يجب أن يتكون من 6 أرقام على الأقل.'
+
+    request(`https://bins.antipublic.cc/bins/${bin}`, (error, response, body) => {
+        try {
+            if (body.includes('Invalid BIN') || body.includes('not found.') || body.includes('Error code 521') || body.includes('cloudflare')) {
+                m.reply('*❌ خطأ:* هذا البين غير صالح أو لم يتم العثور عليه في قاعدة البيانات.')
+            } else {
+                const js = JSON.parse(body)
+                const brand = js['brand'] || 'غير معروف'
+                const country_name = js['country_name'] || 'غير معروف'
+                const country_flag = js['country_flag'] || '🏳️'
+                const country_currencies = js['country_currencies'] ? js['country_currencies'][0] : ''
+                const bank = js['bank'] || 'غير معروف'
+                const level = js['level'] || 'غير معروف'
+                const type = js['type'] || 'غير معروف'
+
+                const info = `
+*💳 بـيـانـات الـبـيـن (BIN)*
+
+*📍 البين:* ${bin}
+*📊 النوع:* ${type} - ${brand} - ${level} 
+*🏦 البنك:* ${bank} 
+*🌍 الدولة:* ${country_name} ${country_flag} (${country_currencies})
+
+> *GOKU BLACK BOT MD*`.trim()
+                
+                m.reply(info)
+            }
+        } catch (e) {
+            console.error(e)
+            m.reply('*❌ عذراً:* حدث خطأ أثناء جلب البيانات.')
+        }
+    })
 }
 
+handler.help = ['bininfo <bin>']
+handler.tags = ['tools']
+// إضافة "بين" و "فحص_بين" كأوامر عربية
+handler.command = /^(bininfo|infobin|بين|فحص_بين)$/i
+
 export default handler
-handler.tags = ['bininfo']
-handler.command = /^(bininfo|infobin)$/i

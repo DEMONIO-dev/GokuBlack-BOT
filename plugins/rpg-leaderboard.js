@@ -1,9 +1,12 @@
 import fetch from 'node-fetch'
 import fs from 'fs'
+
 let handler = async (m, {conn, args, participants, usedPrefix}) => {
 let users = Object.entries(global.db.data.users).map(([key, value]) => {
 return {...value, jid: key}
 })
+
+// فرز البيانات وتصنيفها
 let sortedExp = users.map(toNumber('exp')).sort(sort('exp'))
 let sortedLim = users.map(toNumber('limit')).sort(sort('limit'))
 let sortedLevel = users.map(toNumber('level')).sort(sort('level'))
@@ -21,59 +24,45 @@ let usersMoney = sortedMoney.map(enumGetKey)
 let usersJoincount = sortedJoincount.map(enumGetKey)
 let usersPremium = sortedPremium.map(enumGetKey)
 let selectedBancUsers = sortedBanc.map(enumGetKey)
+
 let len = args[0] && args[0].length > 0 ? Math.min(100, Math.max(parseInt(args[0]), 10)) : Math.min(10, sortedExp.length)
-let text = `       🏆 *TABLA DE CLASIFICACION*
+
+let text = `🏆 *قائمة المتصدرين | LEADERBOARD*
     
-💠 *TOP ${len} XP ⚡* 
-Tú : *${usersExp.indexOf(m.sender) + 1}* de *${usersExp.length} Usuarios*
+💠 *أفضل ${len} في الخبرة (XP) ⚡* مرتبتك: *${usersExp.indexOf(m.sender) + 1}* من أصل *${usersExp.length}* لاعب
 
-${sortedExp.slice(0, len).map(({jid, exp}, i) => `${i + 1}. ${participants.some((p) => jid === p.jid) ? `(${conn.getName(jid)}) wa.me/` : '@'}${jid.split`@`[0]} *${exp} ⚡*`).join`\n`}
+${sortedExp.slice(0, len).map(({jid, exp}, i) => `${i + 1}. ${participants.some((p) => jid === p.jid) ? `(${conn.getName(jid)})` : ''} @${jid.split`@`[0]} *${exp} ⚡*`).join`\n`}
 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-💠 *TOP ${len} NIVEL 🔅* 
-Tú : *${usersLevel.indexOf(m.sender) + 1}* de *${usersLevel.length} Usuarios*
+💠 *أفضل ${len} في المستوى 🔅* مرتبتك: *${usersLevel.indexOf(m.sender) + 1}* من أصل *${usersLevel.length}* لاعب
 
-${sortedLevel.slice(0, len).map(({jid, level}, i) => `${i + 1}. ${participants.some((p) => jid === p.jid) ? `(${conn.getName(jid)}) wa.me/` : '@'}${jid.split`@`[0]} *${level} 🔅*`).join`\n`}
+${sortedLevel.slice(0, len).map(({jid, level}, i) => `${i + 1}. ${participants.some((p) => jid === p.jid) ? `(${conn.getName(jid)})` : ''} @${jid.split`@`[0]} *Lvl ${level} 🔅*`).join`\n`}
 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-💠 *TOP ${len} ROL | RANGO 💪* 
-Tú : *${usersLevel.indexOf(m.sender) + 1}* de *${usersLevel.length} Usuarios*
+💠 *أفضل ${len} في الرتبة 💪* مرتبتك: *${usersLevel.indexOf(m.sender) + 1}* من أصل *${usersLevel.length}* لاعب
 
-${sortedLevel.slice(0, len).map(({jid, role, level}, i) => `${i + 1}. ${participants.some((p) => jid === p.jid) ? `(${conn.getName(jid)}) wa.me/` : '@'}${jid.split`@`[0]} ${role}`).join`\n`}
+${sortedLevel.slice(0, len).map(({jid, role, level}, i) => `${i + 1}. ${participants.some((p) => jid === p.jid) ? `(${conn.getName(jid)})` : ''} @${jid.split`@`[0]} *[ ${role} ]*`).join`\n`}
 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-💠 *TOP ${len} USUARIOS PREMIUM 🎟️* 
-Tú : *${usersLevel.indexOf(m.sender) + 1}* de *${usersLevel.length} Usuarios*
+💠 *أفضل ${len} الألماس 💎* مرتبتك: *${usersLim.indexOf(m.sender) + 1}* من أصل *${usersLim.length}* لاعب
 
-${sortedLim.slice(0, len).map(({jid, premium, level}, i) => `${i + 1}. ${participants.some((p) => jid === p.jid) ? `(${conn.getName(jid)}) wa.me/` : '@'}${jid.split`@`[0]} *${premium ? '✅' : '❌'} 🎟️*`).join`\n`}
+${sortedLim.slice(0, len).map(({jid, limit}, i) => `${i + 1}. ${participants.some((p) => jid === p.jid) ? `(${conn.getName(jid)})` : ''} @${jid.split`@`[0]} *${limit} 💎*`).join`\n`}
 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-💠 *TOP ${len} DIAMANTES 💎* 
-Tú : *${usersLim.indexOf(m.sender) + 1}* de *${usersLim.length} Usuarios*
+🏦 *أغنى ${len} في البنك 💸*
+> أساطير المال المودع في البنك 🏦 
+مرتبتك: *${selectedBancUsers.indexOf(m.sender) + 1}* من أصل *${selectedBancUsers.length}* لاعب
 
-${sortedLim.slice(0, len).map(({jid, limit}, i) => `${i + 1}. ${participants.some((p) => jid === p.jid) ? `(${conn.getName(jid)}) wa.me/` : '@'}${jid.split`@`[0]} *${limit} 💎*`).join`\n`}
+${sortedBanc.slice(0, len).map(({jid, banco}, i) => `${i + 1}. ${participants.some((p) => jid === p.jid) ? `(${conn.getName(jid)})` : ''} @${jid.split`@`[0]} *${banco} 🏦*`).join`\n`}
 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-💠 *TOP ${len} TOKENS 🪙* 
-Tú : *${usersJoincount.indexOf(m.sender) + 1}* de *${usersJoincount.length} Usuarios*
+💠 *أفضل ${len} في العملات 🐈*
+مرتبتك: *${usersMoney.indexOf(m.sender) + 1}* من أصل *${usersMoney.length}* لاعب
 
-${sortedJoincount.slice(0, len).map(({jid, joincount}, i) => `${i + 1}. ${participants.some((p) => jid === p.jid) ? `(${conn.getName(jid)}) wa.me/` : '@'}${jid.split`@`[0]} *${joincount} 🪙*`).join`\n`}
-┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-🏦 *TOP ${len} MILLONARIOS 💸*
-> Usuario con mas dineros guardados en el banco 🏦 
-Tú : *${selectedBancUsers.indexOf(m.sender) + 1}* de *${selectedBancUsers.length} Usuarios*
-
-${sortedBanc.slice(0, len).map(({jid, banco}, i) => `${i + 1}. ${participants.some((p) => jid === p.jid) ? `(${conn.getName(jid)}) wa.me/` : '@'}${jid.split`@`[0]} *${banco} 🏦*`).join`\n`}
-┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-💠 *TOP ${len} GATACOINS 🐈*
-Tú : *${usersMoney.indexOf(m.sender) + 1}* de *${usersMoney.length} Usuarios*
-
-${sortedMoney.slice(0, len).map(({jid, money}, i) => `${i + 1}. ${participants.some((p) => jid === p.jid) ? `(${conn.getName(jid)}) wa.me/` : '@'}${jid.split`@`[0]} *${money} 🐈*`).join`\n`}
+${sortedMoney.slice(0, len).map(({jid, money}, i) => `${i + 1}. ${participants.some((p) => jid === p.jid) ? `(${conn.getName(jid)})` : ''} @${jid.split`@`[0]} *${money} 🐈*`).join`\n`}
 `.trim()
+
 await m.reply(text, null, {mentions: conn.parseMention(text)})
-/*await conn.sendButton(m.chat, wm, text, null, [
-['𝙈𝙚𝙣𝙪 𝙅𝙪𝙚𝙜𝙤𝙨 🎡', '#juegosmenu'], 
-['𝙍𝙖𝙣𝙜𝙤𝙨 🚹', '#rol'],
-['𝙑𝙤𝙡𝙫𝙚𝙧 𝙖𝙡 𝙈𝙚𝙣𝙪 ☘️', '/menu']], m, { mentions: conn.parseMention(text) })   */
 }
+
 handler.help = ['top']
 handler.tags = ['xp']
-handler.command = ['leaderboard', 'lb', 'top']
+handler.command = ['leaderboard', 'lb', 'top', 'الترتيب', 'المتصدرين']
 handler.register = true
 handler.fail = null
 handler.exp = 0

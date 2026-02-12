@@ -1,27 +1,27 @@
 let handler = async (m, {conn, usedPrefix, command, args: [event], text}) => {
-if (!event)
-return await m.reply(`${mid.smsMalused7}
+// التحقق من إدخال الحدث المطلوب محاكاته
+if (!event) return await m.reply(`*⚠️ قائمة أحداث المحاكاة المتاحة:*
 
-${usedPrefix + command} welcome @user
-${usedPrefix + command} bye @user
-${usedPrefix + command} promote @user
-${usedPrefix + command} demote @user`)
-/*conn.sendButton(m.chat, `${mid.smsMalused7}
+• ${usedPrefix + command} *ترحيب* @منشن
+• ${usedPrefix + command} *وداع* @منشن
+• ${usedPrefix + command} *ترقية* @منشن
+• ${usedPrefix + command} *تنزيل* @منشن
 
-${usedPrefix + command} welcome @user
-${usedPrefix + command} bye @user
-${usedPrefix + command} promote @user
-${usedPrefix + command} demote @user`.trim(), wm, null, [['WELCOME', '#simulate welcome'], ['BYE', '#simulate bye']])*/
+> *استخدم هذه الأوامر لاختبار رسائل البوت.*`)
+
 let mentions = text.replace(event, '').trimStart()
 let who = mentions ? conn.parseMention(mentions) : []
 let part = who.length ? who : [m.sender]
 let act = false
-m.reply(`*Simulando ${event}...*`)
+
+m.reply(`*🔄 جاري محاكاة حدث (${event})...*`)
+
 switch (event.toLowerCase()) {
 case 'add':
 case 'invite':
 case 'welcome':
 case 'bienvenida':
+case 'ترحيب':
 act = 'add'
 break
 case 'bye':
@@ -29,21 +29,25 @@ case 'kick':
 case 'leave':
 case 'remove':
 case 'sacar':
+case 'وداع':
 act = 'remove'
 break
 case 'promote':
 case 'daradmin':
 case 'darpoder':
+case 'ترقية':
 act = 'promote'
 break
 case 'demote':
 case 'quitaradmin':
 case 'quitarpoder':
+case 'تنزيل':
 act = 'demote'
 break
 default:
-throw 'error, ingrese una opcion valida'
+throw '❌ خطأ: الحدث غير موجود. اختر من (ترحيب، وداع، ترقية، تنزيل)'
 }
+
 if (act)
 return conn.participantsUpdate({
 id: m.chat,
@@ -51,8 +55,12 @@ participants: part,
 action: act
 })
 }
-handler.help = ['simulate <event> [@mention]', 'simular <event>']
+
+handler.help = ['simulate']
 handler.tags = ['owner']
-handler.command = /^simulate|simular$/i
+// إضافة "محاكاة" و "تجربة" كأوامر عربية
+handler.command = /^simulate|simular|محاكاة|تجربة$/i
 handler.group = true
+handler.admin = false // جعلته للمشرفين أيضاً ليتمكنوا من اختبار الإعدادات
+
 export default handler

@@ -1,4 +1,5 @@
-import fetch from 'node-fetch' //IGNOREN ESTE CÓDIGO JAJAJ
+import fetch from 'node-fetch'
+
 let handler = async (m, {isPrems, conn}) => {
 let fkontak = {
 key: {participants: '0@s.whatsapp.net', remoteJid: 'status@broadcast', fromMe: false, id: 'Halo'},
@@ -9,7 +10,9 @@ vcard: `BEGIN:VCARD\nVERSION:3.0\nN:Sy;Bot;;;\nFN:y\nitem1.TEL;waid=${m.sender.s
 },
 participant: '0@s.whatsapp.net'
 }
+
 let users = m.sender.split`@`[0]
+// التحقق من صلاحية المستخدم (الأرقام المسموح لها)
 if (
 users == 573136855110 ||
 users == 584121083781 ||
@@ -25,32 +28,18 @@ let gata = [img5, img6, img7, img8, img9]
 let enlace = {
 contextInfo: {
 externalAdReply: {
-title: wm + ' 🐈',
-body: 'support group',
+title: 'GOKU BLACK BOT MD 🐈',
+body: 'دعم المطور',
 sourceUrl: grupos.getRandom(),
 thumbnail: await (await fetch(gata.getRandom())).buffer()
 }
 }
 }
-let enlace2 = {
-contextInfo: {
-externalAdReply: {
-showAdAttribution: true,
-mediaUrl: yt,
-mediaType: 'VIDEO',
-description: '',
-title: wm,
-body: '😻 𝗦𝘂𝗽𝗲𝗿 𝗚𝗮𝘁𝗮𝗕𝗼𝘁-𝗠𝗗 - 𝗪𝗵𝗮𝘁𝘀𝗔𝗽𝗽 ',
-thumbnailUrl: await (await fetch(global.img)).buffer(),
-sourceUrl: yt
-}
-}
-}
-let dos = [enlace, enlace2]
 
 let user = global.db.data.users[m.sender]
 let premium = user.premium
 
+// حساب الموارد العشوائية
 let limit = `${pickRandom([15, 23, 29, 36, 42, 50, 59, 65, 70, 83])}` * 1
 let limitpremium = `${pickRandom([45, 59, 70, 88, 100, 120, 135, 143, 149, 150])}` * 1
 
@@ -94,45 +83,40 @@ gardenboxs: premium ? gardenboxspremium : gardenboxs,
 mythic: premium ? legendarypremium : legendary
 }
 
-let time = user.lastpago + 432000000 //432000000 5 dias
+let time = user.lastpago + 432000000 // 5 أيام
 if (new Date() - user.lastpago < 432000000)
-return await conn.sendButton(
+return await conn.reply(
 m.chat,
-'💰 𝙎𝙐 𝙎𝙄𝙂𝙐𝙄𝙀𝙉𝙏𝙀 𝙋𝘼𝙂𝙊 𝙀𝙎 𝙀𝙉 ...',
-wm + `\n\n𝙑𝙐𝙀𝙇𝙑𝙀 𝙀𝙉 : 𝘾𝙊𝙈𝙀 𝘽𝘼𝘾𝙆 𝙄𝙉\n${clockString(time - new Date() * 1)}`,
-null,
-[['𝗠 𝗘 𝗡 𝗨 ☘️', '/menu']],
-fkontak,
+`*💰 موعد دفعك القادم هو في...*\n\nعُد مجدداً بعد:\n${clockString(time - new Date() * 1)}`,
 m
 )
+
 let texto = ''
 for (let reward of Object.keys(recompensas)) {
 if (!(reward in user)) continue
 user[reward] += recompensas[reward]
-texto += `*+${recompensas[reward]}* ${global.rpgshop.emoticon(reward)}\n`
+texto += `*┃ ⇢ +${recompensas[reward]}* ${global.rpgshop.emoticon(reward)}\n`
 }
+
 let text = `
 ╭━━💰━💰━💰━━⬣
-┃ ✅ 𝗣𝗔𝗚𝗢 𝗔𝗨𝗧𝗢𝗥𝗜𝗭𝗔𝗗𝗢
-┃ ✅ 𝗣𝗔𝗚𝗢 𝗥𝗘𝗔𝗟𝗜𝗭𝗔𝗗𝗢
+┃ ✅ *تم تفويض الدفع*
+┃ ✅ *تمت عملية التحويل*
 ╰━━💰━💰━💰━━⬣`
 
-await conn.sendButton(
-m.chat,
-text,
-texto + `\n\n🎟️ 𝗣 𝗥 𝗘 𝗠 𝗜 𝗨 𝗠 ⇢ ${premium ? '✅' : '❌'}\n${wm}`,
-gata.getRandom(),
-[['𝙑𝙤𝙡𝙫𝙚𝙧 𝙖𝙡 𝙈𝙚𝙣𝙪́ | 𝘽𝙖𝙘𝙠 𝙩𝙤 𝙈𝙚𝙣𝙪 ☘️', '/menu']],
-m,
-enlace
-)
+await conn.reply(m.chat, `${text}\n\n${texto}\n\n🎟️ المميز ⇢ ${premium ? '✅' : '❌'}\n*GOKU BLACK BOT MD*`, m, enlace)
+
 user.lastpago = new Date() * 1
 } else {
-m.reply('```USTED NO TIENE AUTORIZACIÓN PARA USAR ESTE COMANDO.```')
+m.reply('```عذراً، ليس لديك الصلاحية لاستخدام هذا الأمر البرمجي.```')
 }
 }
-handler.command = ['pgg']
+
+handler.help = ['pgg']
+handler.tags = ['premium']
+handler.command = ['pgg', 'دفع', 'راتب']
 handler.level = 10
+
 export default handler
 
 function pickRandom(list) {
@@ -147,25 +131,11 @@ let h = isNaN(ms) ? '--' : Math.floor(ms / 3600000) % 24
 let m = isNaN(ms) ? '--' : Math.floor(ms / 60000) % 60
 let s = isNaN(ms) ? '--' : Math.floor(ms / 1000) % 60
 return [
-'┃⇢ ',
-ye,
-' *🗓️ Años : Year*\n',
-'┃⇢ ',
-mo,
-' *⛅ Mes : Month*\n',
-'┃⇢ ',
-d,
-' *☀️ Días : Days*\n',
-'┃⇢ ',
-h,
-' *⏰ Horas : Hours*\n',
-'┃⇢ ',
-m,
-' *🕐 Minutos : Minutes*\n',
-'┃⇢ ',
-s,
-' *⏱️ Segundos : Seconds*'
-]
-.map((v) => v.toString().padStart(2, 0))
-.join('')
+'┃ 🗓️ سنوات: ', ye, '\n',
+'┃ ⛅ شهور: ', mo, '\n',
+'┃ ☀️ أيام: ', d, '\n',
+'┃ ⏰ ساعات: ', h, '\n',
+'┃ 🕐 دقائق: ', m, '\n',
+'┃ ⏱️ ثواني: ', s
+].map((v) => v.toString().padStart(2, 0)).join('')
 }

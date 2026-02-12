@@ -1,21 +1,35 @@
 import fetch from 'node-fetch'
-var handler = async (m, {text, usedPrefix, command}) => {
-if (!text)
-throw `*${lenguajeGB['smsAvisoMG']()}𝙄𝙉𝙂𝙍𝙀𝙎𝙀 𝙐𝙉𝘼 𝙋𝙀𝙏𝙄𝘾𝙄𝙊𝙉 𝙊 𝙐𝙉𝘼 𝙊𝙍𝘿𝙀𝙉 𝙋𝘼𝙍𝘼 𝙐𝙎𝘼𝙍 𝙇𝘼 𝙁𝙐𝙉𝘾𝙄𝙊𝙉 𝘿𝙀𝙇 𝘽𝘼𝙍𝘿\n\n❏ 𝙀𝙅𝙀𝙈𝙋𝙇𝙊 𝘿𝙀 𝙋𝙀𝙏𝙄𝘾𝙄𝙊𝙉𝙀𝙎 𝙔 𝙊𝙍𝘿𝙀𝙉𝙀𝙎\n❏ ${usedPrefix + command} Recomienda un top 10 de películas de acción\n❏ ${usedPrefix + command} Codigo en JS para un juego de cartas`
-try {
-conn.sendPresenceUpdate('composing', m.chat)
-var apii = await fetch(`https://apis-starlights-team.koyeb.app/starlight/gemini?text=${text}`)
-var res = await apii.json()
-await m.reply(res.result)
-} catch (e) {
-await conn.reply(m.chat, `${lenguajeGB['smsMalError3']()}#report ${lenguajeGB['smsMensError2']()} ${usedPrefix + command}\n\n${wm}`, fkontak, m)
-console.log(`❗❗ ${lenguajeGB['smsMensError2']()} ${usedPrefix + command} ❗❗`)
-console.log(e)
+
+var handler = async (m, {text, usedPrefix, command, conn}) => {
+    // التحقق من إدخال نص للسؤال
+    if (!text) throw `*⚠️ تنبيه:* يرجى إدخال سؤال أو طلب لاستخدام ذكاء Gemini.\n\n*مثال:* \n*${usedPrefix + command}* اقترح لي أفضل 10 أفلام أكشن\n*${usedPrefix + command}* كود برمجي بلغة JS للعبة بسيطة`
+
+    try {
+        // إظهار حالة "يكتب الآن..."
+        conn.sendPresenceUpdate('composing', m.chat)
+        await m.react('✨')
+
+        // جلب الرد من API الخاص بـ Gemini
+        var apii = await fetch(`https://apis-starlights-team.koyeb.app/starlight/gemini?text=${encodeURIComponent(text)}`)
+        var res = await apii.json()
+
+        if (!res.result) throw 'خطأ في الاستجابة'
+
+        // إرسال الرد النهائي
+        await m.reply(res.result)
+        await m.react('✅')
+
+    } catch (e) {
+        console.error(e)
+        await m.react('❌')
+        await m.reply(`❌ *خطأ:* حدثت مشكلة أثناء معالجة طلبك، يرجى المحاولة مرة أخرى لاحقاً.`)
+    }
 }
-}
-handler.command = ['bard', 'gemini']
-handler.help = ['bard', 'gemini']
-handler.tags = ['herramientas']
+
+handler.help = ['gemini <نص>']
+handler.tags = ['ai']
+// إضافة "جيميني" و "بوت_ذكاء" كأوامر عربية
+handler.command = ['bard', 'gemini', 'جيميني', 'بوت_ذكاء']
 
 handler.premium = false
 

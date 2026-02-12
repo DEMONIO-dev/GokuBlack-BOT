@@ -1,69 +1,49 @@
 import { sticker } from '../lib/sticker.js'
 import fetch from 'node-fetch'
-let handler = async (m, {conn, text, args, usedPrefix, command}) => {
-let user = global.db.data.users[m.sender]
-let f = user.packname || global.packname
-let g = user.packname && user.author ? user.author : user.packname && !user.author ? '' : global.author
-if (!text)
-throw `${mg}𝙀𝙎𝘾𝙍𝙄𝘽𝘼 𝙋𝘼𝙍𝘼 𝙌𝙐𝙀 𝙀𝙇 𝙏𝙀𝙓𝙏𝙊 𝙎𝙀 𝘾𝙊𝙉𝙑𝙄𝙀𝙍𝙏𝘼 𝙀𝙉 𝙎𝙏𝙄𝘾𝙆𝙀𝙍\n𝙀𝙅𝙀𝙈𝙋𝙇𝙊\n*${usedPrefix + command}* Nuevo Sticker\n\n𝙒𝙍𝙄𝙏𝙀 𝙎𝙊 𝙏𝙃𝙀 𝙏𝙀𝙓𝙏 𝘽𝙀𝘾𝙊𝙈𝙀𝙎 𝘼 𝙎𝙏𝙄𝘾𝙆𝙀𝙍\n𝙀𝙓𝘼𝙈𝙋𝙇𝙀\n*${usedPrefix + command}* New Sticker*`
-let teks = encodeURI(text)
 
-if (command == 'attp') {
-let stiker = await sticker(null, `${global.APIs.fgmods.url}/maker/attp?text=${teks}&apikey=${global.APIs.fgmods.key}`, f, g)
-conn.sendFile(
-m.chat,
-stiker,
-'sticker.webp',
-'',
-m,
-true,
-{
-contextInfo: {
-forwardingScore: 200,
-isForwarded: false,
-externalAdReply: {
-showAdAttribution: false,
-title: wm,
-body: '😻 𝗦𝘂𝗽𝗲𝗿 𝗚𝗮𝘁𝗮𝗕𝗼𝘁-𝗠𝗗 - 𝗪𝗵𝗮𝘁𝘀𝗔𝗽𝗽 ',
-mediaType: 2,
-sourceUrl: accountsgb,
-thumbnail: imagen1
-}
-}
-},
-{quoted: m}
-)
+let handler = async (m, { conn, text, usedPrefix, command }) => {
+    let user = global.db.data.users[m.sender]
+    
+    // إعدادات الحقوق داخل الملصق (Exif)
+    let f = 'GOKU BLACK BOT MD'
+    let g = 'DEMONIO-dev'
+
+    // التحقق من وجود نص
+    if (!text) throw `*⚠️ يرجى كتابة النص الذي تريد تحويله لملصق*\n\n*مثال:*\n*${usedPrefix + command}* هلا والله`
+
+    let teks = encodeURI(text)
+
+    // الرابط الأساسي لـ API (تأكد من وجود مفتاح API في ملف الإعدادات)
+    let apiUrl = `${global.APIs.fgmods.url}/maker/${command}?text=${teks}&apikey=${global.APIs.fgmods.key}`
+
+    try {
+        let stiker = await sticker(null, apiUrl, f, g)
+        
+        if (stiker) {
+            await conn.sendFile(m.chat, stiker, 'sticker.webp', '', m, true, {
+                contextInfo: {
+                    forwardingScore: 200,
+                    isForwarded: false,
+                    externalAdReply: {
+                        showAdAttribution: false,
+                        title: 'GOKU BLACK BOT MD',
+                        body: 'بواسطة: DEMONIO-dev',
+                        mediaType: 2,
+                        sourceUrl: 'https://github.com/DEMONIO-dev',
+                        thumbnailUrl: 'https://telegra.ph/file/aea15921a50814cf331ae.jpg' // صورة البوت
+                    }
+                }
+            }, { quoted: m })
+        }
+    } catch (e) {
+        console.error(e)
+        throw '*❌ حدث خطأ أثناء الاتصال بـ API، تأكد من صلاحية المفتاح.*'
+    }
 }
 
-if (command == 'ttp') {
-let stiker = await sticker(null, `${global.APIs.fgmods.url}/maker/ttp?text=${teks}&apikey=${global.APIs.fgmods.key}`, f, g)
-conn.sendFile(
-m.chat,
-stiker,
-'sticker.webp',
-'',
-m,
-true,
-{
-contextInfo: {
-forwardingScore: 200,
-isForwarded: false,
-externalAdReply: {
-showAdAttribution: false,
-title: wm,
-body: '😻 𝗦𝘂𝗽𝗲𝗿 𝗚𝗮𝘁𝗮𝗕𝗼𝘁-𝗠𝗗 - 𝗪𝗵𝗮𝘁𝘀𝗔𝗽𝗽 ',
-mediaType: 2,
-sourceUrl: accountsgb,
-thumbnail: imagen1
-}
-}
-},
-{quoted: m}
-)
-}
-}
-handler.help = ['attp']
+handler.help = ['attp', 'ttp']
 handler.tags = ['sticker']
 handler.command = /^(attp|ttp|ttp2|ttp3|ttp4|attp2)$/i
 handler.register = true
+
 export default handler

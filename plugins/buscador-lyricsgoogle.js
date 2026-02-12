@@ -2,26 +2,37 @@ import BuscarLetra from '../lib/lyricsgg.js'
 
 let handler = async (m, {conn, usedPrefix, command, text}) => {
 let teks = text ? text : m.quoted && m.quoted.text ? m.quoted.text : ''
-if (!teks) throw `️${lenguajeGB['smsAvisoMG']()}${mid.smsMalused}`
+
+if (!teks) throw `*⚠️ يرجى إدخال اسم الأغنية التي تبحث عنها.*\n\n*مثال:*\n${usedPrefix + command} Lose Yourself`
+
 try {
-let res = await BuscarLetra(text)
+await m.reply('⌛ *جاري البحث في كلمات جوجل...*')
+
+let res = await BuscarLetra(teks)
 let {titulo, artista, albulm, fecha, Generos, letra} = res
-let txt = '*𝙂𝙊𝙊𝙂𝙇𝙀 𝙇𝙔𝙍𝙄𝘾𝙎 🪴*\n\n'
-txt += ` *↬ ${mid.smsYT1}:* ${titulo}\n`
-txt += ` *↬ ${mid.smsYT6}:* ${artista}\n`
-txt += ` *↬ ${mid.smsYT7}:* ${albulm}\n`
-txt += ` *↬ ${mid.smsYT8}:* ${fecha}\n`
-txt += ` *↬ ${mid.smsYT8}:* ${Generos}\n\n`
-txt += `${letra}`
+
+let txt = '🥊 *GOKU BLACK - GOOGLE LYRICS* 🥊\n\n'
+txt += `*🎵 العنوان:* ${titulo}\n`
+txt += `*👤 الفنان:* ${artista}\n`
+txt += `*💿 الألبوم:* ${albulm}\n`
+txt += `*🗓️ التاريخ:* ${fecha}\n`
+txt += `*🎸 التصنيف:* ${Generos}\n\n`
+txt += `*📜 الكلمات:*\n\n${letra}`
+
 m.reply(txt)
+
 } catch (e) {
-await conn.reply(m.chat, `${lenguajeGB['smsMalError3']()}#report ${lenguajeGB['smsMensError2']()} ${usedPrefix + command}\n\n${wm}`, m)
-console.log(`❗❗ ${lenguajeGB['smsMensError2']()} ${usedPrefix + command} ❗❗`)
+await m.reply('*❌ عذراً، لم يتم العثور على كلمات لهذه الأغنية في محرك جوجل.*')
+console.log(`❗❗ خطأ في أمر بحث الكلمات: ${usedPrefix + command} ❗❗`)
 console.log(e)
-handler.limit = false
 }
 }
-handler.command = handler.help = ['google-lyrics', 'lyricsgoogle', 'googlelyrics']
+
+handler.help = ['google-lyrics', 'lyricsgoogle']
+handler.tags = ['internet']
+// إضافة أوامر بالعربية
+handler.command = /^(google-lyrics|lyricsgoogle|كلمات-جوجل|كلمات2)$/i
 handler.limit = 1
 handler.register = true
+
 export default handler

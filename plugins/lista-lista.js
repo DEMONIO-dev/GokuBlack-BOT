@@ -1,9 +1,10 @@
 let handler = async (m, {conn, command, text, usedPrefix}) => {
+// إعداد هوية غوكو بلاك في الرسالة
 let fkontak = {
-key: {participants: '0@s.whatsapp.net', remoteJid: 'status@broadcast', fromMe: false, id: 'Halo'},
+key: {participants: '0@s.whatsapp.net', remoteJid: 'status@broadcast', fromMe: false, id: 'GokuBlack'},
 message: {
 contactMessage: {
-vcard: `BEGIN:VCARD\nVERSION:3.0\nN:Sy;Bot;;;\nFN:y\nitem1.TEL;waid=${m.sender.split('@')[0]}:${m.sender.split('@')[0]}\nitem1.X-ABLabel:Ponsel\nEND:VCARD`
+vcard: `BEGIN:VCARD\nVERSION:3.0\nN:Sy;GokuBlack;;;\nFN:Goku Black\nitem1.TEL;waid=${m.sender.split('@')[0]}:${m.sender.split('@')[0]}\nitem1.X-ABLabel:Ponsel\nEND:VCARD`
 }
 },
 participant: '0@s.whatsapp.net'
@@ -11,30 +12,32 @@ participant: '0@s.whatsapp.net'
 
 const sections = [
 {
-title: comienzo + ' 🗂️ 𝙏𝙄𝙋𝙊𝙎 𝘿𝙀 𝙇𝙄𝙎𝙏𝘼𝙎 ' + fin,
+title: '🌑 🗂️ أنواع القوائم المتوفرة 🌑',
 rows: [
-{title: '📛 𝗕𝗟𝗢𝗤𝗨𝗘𝗔𝗗𝗢𝗦 : 𝗕𝗟𝗢𝗖𝗞𝗘𝗗', rowId: `${usedPrefix}listablock`, description: '𝑼𝒔𝒖𝒂𝒓𝒊𝒐𝒔 𝑩𝒍𝒐𝒒𝒖𝒆𝒂𝒅𝒐𝒔 𝒑𝒐𝒓 𝒍𝒍𝒂𝒎𝒂𝒓.'},
-{title: '⚠️ 𝗔𝗗𝗩𝗘𝗥𝗧𝗜𝗗𝗢𝗦 : 𝗪𝗔𝗥𝗡𝗘𝗗', rowId: `${usedPrefix}listadv`, description: '𝑼𝒔𝒖𝒂𝒓𝒊𝒐𝒔 𝑨𝒅𝒗𝒆𝒓𝒕𝒊𝒅𝒐𝒔 𝒑𝒐𝒓 𝑴𝒂𝒍𝒂𝒔 𝑷𝒂𝒍𝒂𝒃𝒓𝒂𝒔.'},
-{title: '📵 𝗖𝗛𝗔𝗧 𝗕𝗔𝗡𝗘𝗔𝗗𝗢𝗦 : 𝗕𝗔𝗡𝗡𝗘𝗗 𝗖𝗛𝗔𝗧𝗦', rowId: `${usedPrefix}chatsbaneados`, description: '𝑪𝒉𝒂𝒕𝒔 𝒅𝒐𝒏𝒅𝒆 𝒏𝒐 𝒑𝒖𝒆𝒅𝒆𝒏 𝒖𝒔𝒂𝒓 𝒂 𝑮𝒂𝒕𝒂𝑩𝒐𝒕'},
-{title: '🚷 𝗨𝗦𝗨𝗔𝗥𝗜𝗢𝗦 𝗕𝗔𝗡𝗘𝗔𝗗𝗢𝗦 : 𝗕𝗔𝗡𝗡𝗘𝗗 𝗨𝗦𝗘𝗥𝗦', rowId: `${usedPrefix}listbanuser`, description: '𝑼𝒔𝒖𝒂𝒓𝒊𝒐𝒔 𝒒𝒖𝒆 𝒏𝒐 𝒑𝒖𝒆𝒅𝒆𝒏 𝒖𝒔𝒂𝒓 𝒂 𝑮𝒂𝒕𝒂𝑩𝒐𝒕'},
-{title: '🎟️ 𝗨𝗦𝗨𝗔𝗥𝗜𝗢𝗦 𝗣𝗥𝗘𝗠𝗜𝗨𝗠 : 𝗩𝗜𝗣 𝗨𝗦𝗘𝗥𝗦', rowId: `${usedPrefix}listapremium`, description: '𝑼𝒔𝒖𝒂𝒓𝒊𝒐𝒔 𝒄𝒐𝒏 𝑷𝒂𝒔𝒆 𝑷𝒓𝒆𝒎𝒊𝒖𝒎'},
-{
-title: '💞 𝗨𝗦𝗨𝗔𝗥𝗜𝗢𝗦 𝗘𝗡 𝗥𝗘𝗟𝗔𝗖𝗜𝗢𝗡 : 𝗥𝗘𝗟𝗔𝗧𝗜𝗢𝗡𝗦𝗛𝗜𝗣',
-rowId: `${usedPrefix}listaparejas`,
-description: '𝑼𝒔𝒖𝒂𝒓𝒊𝒐𝒔 𝒒𝒖𝒆 𝒆𝒔𝒕á𝒏 𝒆𝒏 𝒖𝒏𝒂 𝑹𝒆𝒍𝒂𝒄𝒊ó𝒏 𝑹𝒐𝒎á𝒏𝒕𝒊𝒄𝒂.'
-}
+{title: '🚫 قائمة المحظورين', rowId: `${usedPrefix}listablock`, description: 'عرض المستخدمين المحظورين من الاتصال بالبوت.'},
+{title: '⚠️ قائمة المحذرين', rowId: `${usedPrefix}listadv`, description: 'عرض المستخدمين الذين تلقوا تحذيرات بسبب المخالفات.'},
+{title: '📵 المجموعات المحظورة', rowId: `${usedPrefix}chatsbaneados`, description: 'عرض المجموعات التي تم إيقاف البوت فيها.'},
+{title: '🚷 المستخدمين المحظورين', rowId: `${usedPrefix}listbanuser`, description: 'عرض الأشخاص الممنوعين من استخدام أوامر البوت.'},
+{title: '🎟️ الأعضاء المميزين (VIP)', rowId: `${usedPrefix}listapremium`, description: 'عرض قائمة مستخدمي البريميوم.'},
+{title: '💞 قائمة المرتبطين', rowId: `${usedPrefix}listaparejas`, description: 'عرض قائمة المستخدمين المرتبطين (نظام الزواج).'}
 ]
 }
 ]
 
 const listMessage = {
-text: '𝙏𝙄𝙋𝙊𝙎 𝘿𝙀 𝙇𝙄𝙎𝙏𝘼𝙎 𝘿𝙀 𝙐𝙎𝙐𝘼𝙍𝙄𝙊𝙎\n𝙏𝙔𝙋𝙀𝙎 𝙊𝙁 𝙐𝙎𝙀𝙍 𝙇𝙄𝙎𝙏𝙎',
-footer: wm,
-title: `${htki} 𝙇𝙄𝙎𝙏𝘼 𝙑𝘼𝙍𝙄𝘼𝘿𝘼𝙎 📃`,
-buttonText: '📑 𝙑𝙀𝙍 𝙇𝙄𝙎𝙏𝘼𝙎 📑',
+text: '🌑 *أهلاً بك في نظام سجلات 𝐆𝐎𝐊𝐔 𝐁𝐋𝐀𝐂𝐊*\n\nاختر من القائمة أدناه لعرض السجل المطلوب.',
+footer: '𝐃𝐄𝐌𝐎𝐍𝐈𝐎 🌑 𝐆𝐎𝐊𝐔 𝐁𝐋𝐀𝐂𝐊 𝐁𝐎𝐓 𝐌𝐃',
+title: `🌑 *القوائم المتنوعة* 📃`,
+buttonText: '📑 عـرض الـقـوائـم 📑',
 sections
 }
+
 await conn.sendMessage(m.chat, listMessage, {quoted: fkontak})
 }
-handler.command = /^listas|lists?$/i
+
+handler.help = ['listas']
+handler.tags = ['main']
+// أوامر التشغيل بالعربية: القوائم، السجلات، listas
+handler.command = /^listas|lists?|القوائم|السجلات$/i
+
 export default handler

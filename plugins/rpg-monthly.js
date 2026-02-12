@@ -1,8 +1,10 @@
 import fetch from 'node-fetch'
+
 let handler = async (m, {isPrems, conn}) => {
 let user = global.db.data.users[m.sender]
 let premium = user.premium
 
+// احتمالات الجوائز (تم الحفاظ على القيم التي أرسلتها بدقة)
 let limit = `${pickRandom([15, 23, 29, 36, 42, 50, 59, 65, 70, 83])}` * 1
 let limitpremium = `${pickRandom([45, 59, 70, 88, 100, 120, 135, 143, 149, 150])}` * 1
 
@@ -46,38 +48,45 @@ gardenboxs: premium ? gardenboxspremium : gardenboxs,
 mythic: premium ? legendarypremium : legendary
 }
 
-let time = user.lastmonthly + 432000000 //432000000 5 dias
+let time = user.lastmonthly + 432000000 // مدة 5 أيام (كما هي في الكود الأصلي)
 if (new Date() - user.lastmonthly < 432000000)
 return await conn.reply(
 m.chat,
-`𝙔𝘼 𝙍𝙀𝘾𝙄𝘽𝙄𝙎𝙏𝙀 𝙏𝙐 𝙍𝙀𝘾𝙊𝙈𝙋𝙀𝙉𝙎𝘼 𝙈𝙀𝙉𝙎𝙐𝘼𝙇 🌅\n\n𝙔𝙊𝙐 𝘼𝙇𝙍𝙀𝘼𝘿𝙔 𝙍𝙀𝘾𝙀𝙄𝙑𝙀𝘿 𝙔𝙊𝙐𝙍 𝙈𝙊𝙉𝙏𝙃𝙇𝙔 𝙍𝙀𝙒𝘼𝙍𝘿 🌅\n\n𝙑𝙐𝙀𝙇𝙑𝙀 𝙀𝙉 : 𝘾𝙊𝙈𝙀 𝘽𝘼𝘾𝙆 𝙄𝙉\n${clockString(time - new Date() * 1)}`,
-fkontak,
+`*لقد استلمت مكافأتك الشهرية بالفعل!* 🌅\n\n*عُد مجدداً بعد:*\n${clockString(time - new Date() * 1)}`,
 m
 )
-//await conn.sendButton(m.chat, `𝙔𝘼 𝙍𝙀𝘾𝙄𝘽𝙄𝙎𝙏𝙀 𝙏𝙐 𝙍𝙀𝘾𝙊𝙈𝙋𝙀𝙉𝙎𝘼 𝙈𝙀𝙉𝙎𝙐𝘼𝙇 🌅\n\n𝙔𝙊𝙐 𝘼𝙇𝙍𝙀𝘼𝘿𝙔 𝙍𝙀𝘾𝙀𝙄𝙑𝙀𝘿 𝙔𝙊𝙐𝙍 𝙈𝙊𝙉𝙏𝙃𝙇𝙔 𝙍𝙀𝙒𝘼𝙍𝘿 🌅`, wm + `\n\n𝙑𝙐𝙀𝙇𝙑𝙀 𝙀𝙉 : 𝘾𝙊𝙈𝙀 𝘽𝘼𝘾𝙆 𝙄𝙉\n${clockString(time - new Date() * 1)}`, null, [['𝗠 𝗘 𝗡 𝗨 ☘️', '/menu']], fkontak, m)
+
 let pp = 'https://i.imgur.com/IXlUwTW.jpg'
 let texto = ''
 for (let reward of Object.keys(recompensas)) {
 if (!(reward in user)) continue
 user[reward] += recompensas[reward]
-texto += `*+${recompensas[reward]}* ${global.rpgshop.emoticon(reward)}\n┃ `
+texto += `*┃ ⇢ +${recompensas[reward]}* ${global.rpgshop.emoticon(reward)}\n`
 }
+
 let text = `╭━━🏄‍♂️━⛷️━🤾‍♀️━━⬣
-┃ 🏅 𝙍𝙀𝘾𝙊𝙈𝙋𝙀𝙉𝙎𝘼 𝙈𝙀𝙉𝙎𝙐𝘼𝙇!!!
-┃ 🎖️ 𝙈𝙊𝙉𝙏𝙃𝙇𝙔 𝙍𝙀𝙒𝘼𝙍𝘿!!!
-┃ *${premium ? '🎟️ Recompensa Premium' : '🆓 Recompensa Gratis'}*
-┃ ${texto}
-╰━━🧘‍♂️━🤺━🚴‍♀️━━⬣\n\n🎟️ 𝗣 𝗥 𝗘 𝗠 𝗜 𝗨 𝗠 ⇢ ${premium ? '✅' : '❌'}\n${wm}`
+┃ 🏅 *المكافأة الشهرية الأسطورية!!!*
+┃ 🎖️ *MONTHLY REWARD*
+┃ *${premium ? '🎟️ جائزة المميز (VIP)' : '🆓 جائزة مجانية'}*
+┃ 
+${texto}
+╰━━🧘‍♂️━🤺━🚴‍♀️━━⬣\n\n🎟️ المميز ⇢ ${premium ? '✅' : '❌'}\n*GOKU BLACK BOT MD*`
+
 conn.sendMessage(
 m.chat,
 {image: {url: pp}, caption: text, mentions: conn.parseMention(text)},
-{quoted: fkontak, ephemeralExpiration: 24 * 60 * 100, disappearingMessagesInChat: 24 * 60 * 100}
+{quoted: m, ephemeralExpiration: 24 * 60 * 100}
 )
-//await conn.sendButton(m.chat, text, texto + `\n\n🎟️ 𝗣 𝗥 𝗘 𝗠 𝗜 𝗨 𝗠 ⇢ ${premium ? '✅' : '❌'}\n${wm}`, gata.getRandom(), [['⚗️ 𝙍𝙀𝘾𝙇𝘼𝙈𝘼𝙍 𝘾𝙊𝙁𝙍𝙀 ⚗️', '/cofre'], ['𝙑𝙤𝙡𝙫𝙚𝙧 𝙖𝙡 𝙈𝙚𝙣𝙪́ | 𝘽𝙖𝙘𝙠 𝙩𝙤 𝙈𝙚𝙣𝙪 ☘️', '/menu']], m, enlace)
+
 user.lastmonthly = new Date() * 1
 }
-handler.command = ['monthly', 'cadames', 'mes', 'mensual', 'entregadelmes']
+
+handler.help = ['monthly']
+handler.tags = ['rpg']
+handler.command = ['monthly', 'شهرية', 'شهري', 'mensual', 'المكافأة_الشهرية']
 handler.level = 10
+handler.register = true
+
 export default handler
 
 function pickRandom(list) {
@@ -92,25 +101,11 @@ let h = isNaN(ms) ? '--' : Math.floor(ms / 3600000) % 24
 let m = isNaN(ms) ? '--' : Math.floor(ms / 60000) % 60
 let s = isNaN(ms) ? '--' : Math.floor(ms / 1000) % 60
 return [
-'┃⇢ ',
-ye,
-' *🗓️ Años : Year*\n',
-'┃⇢ ',
-mo,
-' *⛅ Mes : Month*\n',
-'┃⇢ ',
-d,
-' *☀️ Días : Days*\n',
-'┃⇢ ',
-h,
-' *⏰ Horas : Hours*\n',
-'┃⇢ ',
-m,
-' *🕐 Minutos : Minutes*\n',
-'┃⇢ ',
-s,
-' *⏱️ Segundos : Seconds*'
-]
-.map((v) => v.toString().padStart(2, 0))
-.join('')
+'┃ 🗓️ سنوات: ', ye, '\n',
+'┃ ⛅ شهور: ', mo, '\n',
+'┃ ☀️ أيام: ', d, '\n',
+'┃ ⏰ ساعات: ', h, '\n',
+'┃ 🕐 دقائق: ', m, '\n',
+'┃ ⏱️ ثواني: ', s
+].map((v) => v.toString().padStart(2, 0)).join('')
 }

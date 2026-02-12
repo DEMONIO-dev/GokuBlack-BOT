@@ -1,61 +1,51 @@
 import moment from 'moment-timezone'
 
 let handler = async (m, {conn}) => {
-const fechaper = moment().tz('America/Lima').format('DD/MM HH:mm')
-const fechamex = moment().tz('America/Mexico_City').format('DD/MM HH:mm')
-const fechabol = moment().tz('America/La_Paz').format('DD/MM HH:mm')
-const fechachi = moment().tz('America/Santiago').format('DD/MM HH:mm')
-const fechaarg = moment().tz('America/Argentina/Buenos_Aires').format('DD/MM HH:mm')
-const fechacol = moment().tz('America/Bogota').format('DD/MM HH:mm')
-const fechaecu = moment().tz('America/Guayaquil').format('DD/MM HH:mm')
-const fechacosr = moment().tz('America/Costa_Rica').format('DD/MM HH:mm')
-const fechacub = moment().tz('America/Havana').format('DD/MM HH:mm')
-const fechagua = moment().tz('America/Guatemala').format('DD/MM HH:mm')
-const fechahon = moment().tz('America/Tegucigalpa').format('DD/MM HH:mm')
-const fechanic = moment().tz('America/Managua').format('DD/MM HH:mm')
-const fechapan = moment().tz('America/Panama').format('DD/MM HH:mm')
-const fechauru = moment().tz('America/Montevideo').format('DD/MM HH:mm')
-const fechaven = moment().tz('America/Caracas').format('DD/MM HH:mm')
-const fechapar = moment().tz('America/Asuncion').format('DD/MM HH:mm')
-const fechanew = moment().tz('America/New_York').format('DD/MM HH:mm')
-const fechaasi = moment().tz('Asia/Jakarta').format('DD/MM HH:mm')
-const fechabra = moment().tz('America/Sao_Paulo').format('DD/MM HH:mm')
-const fechaafri = moment().tz('Africa/Malabo').format('DD/MM HH:mm')
-await conn.sendMessage(
-m.chat,
-{
-text: `\`\`\`
-「 ZONA-HORARIA 🗺️ 」
-⏱️Peru       : ${fechaper}
-⏱️Mexico     : ${fechamex}
-⏱️Bolivia    : ${fechabol}
-⏱️Chile      : ${fechachi}
-⏱️Argentina  : ${fechaarg}
-⏱️Colombia   : ${fechacol}
-⏱️Ecuador    : ${fechaecu}
-⏱️Costa_Rica : ${fechacosr}
-⏱️Cuba       : ${fechacub}
-⏱️Guatemala  : ${fechagua}
-⏱️Honduras   : ${fechahon}
-⏱️Nicaragua  : ${fechanic}
-⏱️Panama     : ${fechapan}
-⏱️Uruguay    : ${fechauru}
-⏱️Venezuela  : ${fechaven}
-⏱️Paraguay   : ${fechapar}
-⏱️New York   : ${fechanew}
-⏱️Indonesia  : ${fechaasi}
-⏱️Brasil     : ${fechabra}
-⏱️G.N.Q      : ${fechaafri}
-\`\`\`
-${String.fromCharCode(8206).repeat(850)}
-💻 *Zona horaria del servidor actual:*\n*[ ${Intl.DateTimeFormat().resolvedOptions().timeZone} ]*\n*${moment().tz(Intl.DateTimeFormat().resolvedOptions().timeZone).format('DD/MM/YY HH:mm:ss')}*`
-},
-{quoted: m}
-)
+    // توقيت الدول العربية والعالمية
+    const sau = moment().tz('Asia/Riyadh').format('DD/MM HH:mm')
+    const egy = moment().tz('Africa/Cairo').format('DD/MM HH:mm')
+    const mor = moment().tz('Africa/Casablanca').format('DD/MM HH:mm')
+    const alg = moment().tz('Africa/Algiers').format('DD/MM HH:mm')
+    const uae = moment().tz('Asia/Dubai').format('DD/MM HH:mm')
+    const irq = moment().tz('Asia/Baghdad').format('DD/MM HH:mm')
+    const pal = moment().tz('Asia/Gaza').format('DD/MM HH:mm')
+    
+    // دول إضافية (عالمية)
+    const esp = moment().tz('Europe/Madrid').format('DD/MM HH:mm')
+    const usa = moment().tz('America/New_York').format('DD/MM HH:mm')
+    const mex = moment().tz('America/Mexico_City').format('DD/MM HH:mm')
+    const arg = moment().tz('America/Argentina/Buenos_Aires').format('DD/MM HH:mm')
+    const bra = moment().tz('America/Sao_Paulo').format('DD/MM HH:mm')
+    const jpn = moment().tz('Asia/Tokyo').format('DD/MM HH:mm')
+
+    let clockText = `
+🌑 *مواقيت العالم - GOKU BLACK* 🌑
+
+🇸🇦 *السعودية* : ${sau}
+🇪🇬 *مصر* : ${egy}
+🇲🇦 *المغرب* : ${mor}
+🇩🇿 *الجزائر* : ${alg}
+🇦🇪 *الإمارات* : ${uae}
+🇮🇶 *العراق* : ${irq}
+🇵🇸 *فلسطين* : ${pal}
+━━━━━━━━━━━━━━
+🇪🇸 *إسبانيا* : ${esp}
+🇺🇸 *نيويورك* : ${usa}
+🇲🇽 *المكسيك* : ${mex}
+🇦🇷 *الأرجنتين* : ${arg}
+🇧🇷 *البرازيل* : ${bra}
+🇯🇵 *اليابان* : ${jpn}
+
+> *توقيت الخادم الحالي (السيرفر):*
+> *[ ${Intl.DateTimeFormat().resolvedOptions().timeZone} ]*
+> *${moment().tz(Intl.DateTimeFormat().resolvedOptions().timeZone).format('DD/MM/YY HH:mm:ss')}*`.trim()
+
+    await conn.sendMessage(m.chat, { text: clockText }, { quoted: m })
 }
 
-handler.help = ['horario']
+handler.help = ['الوقت']
 handler.tags = ['info']
-handler.command = /^(horario)$/i
+// الأوامر المستجيبة: وقت، مواقيت، horario
+handler.command = /^(horario|وقت|مواقيت|الساعة)$/i
 
 export default handler

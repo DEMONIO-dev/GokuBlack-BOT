@@ -1,208 +1,123 @@
-// Código elaborado por: https://github.com/GataNina-Li
-
 import fetch from 'node-fetch'
+import fs from 'fs'
+
 let numPersonaje = 10
 let currentPage = null
 const fantasyDBPath = './fantasy.json'
 
-let handler = async (m, {command, usedPrefix, conn, text}) => {
-const jsonURL = 'https://raw.githubusercontent.com/GataNina-Li/module/main/imagen_json/anime.json'
-const response = await fetch(jsonURL)
-const data = await response.json()
+let handler = async (m, { command, usedPrefix, conn, text }) => {
+    const jsonURL = 'https://raw.githubusercontent.com/GataNina-Li/module/main/imagen_json/anime.json'
+    const response = await fetch(jsonURL)
+    const data = await response.json()
 
-const allCharacters = data.infoImg.map((character) => `• ${character.name}`).join('\n')
-const totalCharacters = data.infoImg.length
+    // ترتيب الفئات بالعربية
+    const classOrder = ['عادي', 'غير عادي', 'نادر', 'ملحمي', 'أسطوري', 'مقدس', 'خارق', 'متسامي']
+    
+    const allCharacters = data.infoImg.map((character) => `• ${character.name}`).join('\n')
+    const totalCharacters = data.infoImg.length
 
-const classOrder = ['Común', 'Poco Común', 'Raro', 'Épico', 'Legendario', 'Sagrado', 'Supremo', 'Transcendental']
-const charactersByClass = {}
-data.infoImg.forEach((character) => {
-const classType = character.class
-if (!charactersByClass[classType]) {
-charactersByClass[classType] = []
-}
-charactersByClass[classType].push(`• ${character.name}`)
-})
-const sortedCharactersByClass = Object.fromEntries(
-Object.entries(charactersByClass).sort((a, b) => classOrder.indexOf(a[0]) - classOrder.indexOf(b[0]))
-)
+    // تصنيف حسب الفئة
+    const charactersByClass = {}
+    data.infoImg.forEach((character) => {
+        const classType = character.class // تأكد أن الفئات في JSON تم تعريبها أو استبدلها هنا
+        if (!charactersByClass[classType]) charactersByClass[classType] = []
+        charactersByClass[classType].push(`• ${character.name}`)
+    })
 
-const charactersByType = {}
-data.infoImg.forEach((character) => {
-const types = character.type.split(',').map((type) => type.trim())
-types.forEach((type) => {
-if (!charactersByType[type]) {
-charactersByType[type] = []
-}
-charactersByType[type].push(`• ${character.name}`)
-})
-})
+    // جلب قاعدة البيانات لحساب الأسعار المعدلة بالتقييمات
+    let databaseFY = []
+    if (fs.existsSync(fantasyDBPath)) {
+        databaseFY = JSON.parse(fs.readFileSync(fantasyDBPath, 'utf8'))
+    }
 
-let databaseFY = []
-if (fs.existsSync(fantasyDBPath)) {
-const data = fs.readFileSync(fantasyDBPath, 'utf8')
-databaseFY = JSON.parse(data)
-}
-const calculatePrice = (calificacionesPersonaje, character) => {
-const likes = calificacionesPersonaje.filter((voto) => voto.like).length || 0
-const superlikes = calificacionesPersonaje.filter((voto) => voto.superlike).length || 0
-const dislikes = calificacionesPersonaje.filter((voto) => voto.dislike).length || 0
-const incrementos_like = Math.floor(likes / 1)
-const incrementos_superlike = Math.floor(superlikes / 1)
-const incrementos_dislike = Math.floor(dislikes / 1)
-const aumento_por_like = likes >= 50 ? incrementos_like * 0.01 : incrementos_like * 0.02
-const aumento_por_superlike = superlikes >= 50 ? incrementos_superlike * 0.03 : incrementos_superlike * 0.05
-const decremento_por_dislike = incrementos_dislike * 0.01
-const nuevoPrecio =
-character.price + character.price * aumento_por_like + character.price * aumento_por_superlike - character.price * decremento_por_dislike
-const roundedPrice = Math.round(nuevoPrecio)
-return roundedPrice < 50 ? 50 : roundedPrice
-}
+    const calculatePrice = (calificaciones, character) => {
+        const likes = calificaciones.filter((v) => v.like).length || 0
+        const superlikes = calificaciones.filter((v) => v.superlike).length || 0
+        const dislikes = calificaciones.filter((v) => v.dislike).length || 0
+        
+        let nuevoPrecio = character.price + (likes * 0.02 * character.price) + (superlikes * 0.05 * character.price) - (dislikes * 0.01 * character.price)
+        return Math.max(50, Math.round(nuevoPrecio))
+    }
 
-const lowCostCharacters = data.infoImg
-.filter((character) => character.price !== undefined && character.price >= 0 && character.price <= 700)
-.map((character) => {
-const personaje = character.name
-let calificacionesPersonaje = []
-for (const usuarioObj of databaseFY) {
-const usuario = Object.values(usuarioObj)[0]
-const flow = usuario.flow || []
-const calificaciones = flow.filter((voto) => voto.character_name === personaje)
-calificacionesPersonaje.push(...calificaciones)
-}
-const finalPrice = calculatePrice(calificacionesPersonaje, character)
-const priceText =
-finalPrice !== character.price
-? `~\`${character.price}\`~ 👉 \`${finalPrice}\` ${rpgshopp.emoticon('money')}`
-: `\`\`\`${character.price}\`\`\` *${rpgshopp.emoticon('money')}*`
-return {name: character.name, price: priceText, finalPrice}
-})
-.sort((a, b) => {
-if (a.finalPrice !== b.finalPrice) {
-return a.finalPrice - b.finalPrice
-} else {
-return a.price - b.price
-}
-})
-.map((character) => `• ${character.name} » ${character.price}`)
+    // تصفية الشخصيات حسب السعر (رخيصة < 700 | غالية > 700)
+    const getMappedCharacters = (filterFn) => {
+        return data.infoImg.filter(filterFn).map((character) => {
+            let userVotes = []
+            databaseFY.forEach(uObj => {
+                const u = Object.values(uObj)[0]
+                if (u.flow) userVotes.push(...u.flow.filter(v => v.character_name === character.name))
+            })
+            const finalPrice = calculatePrice(userVotes, character)
+            return { name: character.name, priceDisplay: `\`${finalPrice}\` 💰`, finalPrice }
+        }).sort((a, b) => a.finalPrice - b.finalPrice)
+    }
 
-const highCostCharacters = data.infoImg
-.filter((character) => character.price !== undefined && character.price > 700)
-.map((character) => {
-const personaje = character.name
-let calificacionesPersonaje = []
-for (const usuarioObj of databaseFY) {
-const usuario = Object.values(usuarioObj)[0]
-const flow = usuario.flow || []
-const calificaciones = flow.filter((voto) => voto.character_name === personaje)
-calificacionesPersonaje.push(...calificaciones)
-}
-const finalPrice = calculatePrice(calificacionesPersonaje, character)
-const priceText =
-finalPrice !== character.price
-? `~\`${character.price}\`~ 👉 \`${finalPrice}\` ${rpgshopp.emoticon('money')}`
-: `\`\`\`${character.price}\`\`\` *${rpgshopp.emoticon('money')}*`
-return {name: character.name, price: priceText, finalPrice}
-})
-.sort((a, b) => {
-if (a.finalPrice !== b.finalPrice) {
-return a.finalPrice - b.finalPrice
-} else {
-return a.price - b.price
-}
-})
-.map((character) => `• ${character.name} » ${character.price}`)
+    const lowCost = getMappedCharacters(c => c.price <= 700).map(c => `• ${c.name} » ${c.priceDisplay}`)
+    const highCost = getMappedCharacters(c => c.price > 700).map(c => `• ${c.name} » ${c.priceDisplay}`)
 
-currentPage = text ? parseInt(text) : 1
-let totalPages = 1
+    // نظام الصفحات
+    currentPage = text ? parseInt(text) : 1
+    const totalPages = Math.ceil(totalCharacters / numPersonaje)
 
-const maxSectionLength = Math.max(
-allCharacters.split('\n').length,
-...Object.values(sortedCharactersByClass).map((characters) => characters.length),
-...Object.values(charactersByType).map((characters) => characters.length),
-lowCostCharacters.length,
-highCostCharacters.length
-)
+    if (isNaN(currentPage) || currentPage < 1 || currentPage > totalPages) {
+        return m.reply(`*⚠️ رقم صفحة غير صالح. اختر بين 1 و ${totalPages}*`)
+    }
 
-if (maxSectionLength > numPersonaje) {
-totalPages = Math.ceil(maxSectionLength / numPersonaje)
-}
+    const pp = 'https://telegra.ph/file/343d26ea0d2621d47539c.jpg'
+    
+    let replyText = `
+*╭━━〔 🎴 أرشيف الشخصيات 〕━━⬣*
+┃ 📊 *الإجمالي:* ${totalCharacters} شخصية
+┃ 📄 *الصفحة:* ${currentPage} / ${totalPages}
+*╰━━━━━━━━━━━━━━━━━━⬣*
 
-if (isNaN(currentPage) || currentPage < 1 || currentPage > totalPages) {
-return conn.reply(m.chat, `Número de página inválido. Utiliza un número entre 1 y ${totalPages}.`, m)
-}
+*💡 ملاحظة:* للتنقل استخدم \`${usedPrefix + command} [الرقم]\`
 
-let pp = 'https://telegra.ph/file/343d26ea0d2621d47539c.jpg'
-await conn.sendFile(m.chat, pp, 'error.jpg', getFormattedReply(), fkontak, true, {
-contextInfo: {
-forwardingScore: 200,
-isForwarded: false,
-externalAdReply: {
-showAdAttribution: false,
-title: '🌟 FANTASÍA RPG',
-body: '🎈 Lista de personajes',
-mediaType: 1,
-sourceUrl: accountsgb,
-thumbnailUrl: 'https://telegra.ph/file/feb1553dffb7410556c8f.jpg'
-}
-}
-})
+*🟢 شخصيات اقتصادية (≤ 700):*
+${chunkArray(lowCost, numPersonaje)[currentPage - 1]?.join('\n') || '🏁 لا يوجد المزيد'}
 
-function formatCharacterList(characterList) {
-let result = ''
-for (const [classType, characters] of Object.entries(characterList)) {
-if (characters.length <= numPersonaje) {
-result += `*${classType}:*\n${characters.join('\n')}\n\n`
-} else {
-const pages = chunkArray(characters, numPersonaje)
-const currentPageContent = pages[currentPage - 1]
-if (currentPageContent) {
-result += `*${classType}*\n${currentPageContent.join('\n')}\n\n`
-}
-}
-}
-return result.trim()
+*🔴 شخصيات فاخرة (> 700):*
+${chunkArray(highCost, numPersonaje)[currentPage - 1]?.join('\n') || '🏁 لا يوجد المزيد'}
+
+*📂 تصنيف الفئات (صفحة ${currentPage}):*
+${formatClassList(charactersByClass, classOrder, currentPage)}
+
+> *استخدم ${usedPrefix}fyinfo [الاسم] لمعرفة تفاصيل أي شخصية.*
+`.trim()
+
+    await conn.sendMessage(m.chat, {
+        image: { url: pp },
+        caption: replyText,
+        contextInfo: {
+            externalAdReply: {
+                title: 'GOKU BLACK - قائمة الفانتزي',
+                body: `تصفح أرشيف الشخصيات المتاحة`,
+                thumbnailUrl: pp,
+                sourceUrl: 'https://whatsapp.com/channel/0029VajVvLh65yD79998vA1S',
+                mediaType: 1
+            }
+        }
+    }, { quoted: m })
 }
 
 function chunkArray(array, size) {
-const result = []
-for (let i = 0; i < array.length; i += size) {
-result.push(array.slice(i, i + size))
-}
-return result
+    const result = []
+    for (let i = 0; i < array.length; i += size) result.push(array.slice(i, i + size))
+    return result
 }
 
-function getFormattedReply() {
-return `
-${totalPages !== 1 ? `_Para ir a la siguiente página escriba *${usedPrefix + command} 2*_\n\n` : ''}
-*❱❱ Número total de personajes:* ${totalCharacters}
-
-*❱❱ Personajes:*
-\`\`\`Página ${currentPage} de ${totalPages}\`\`\`
-*⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯*
-${chunkArray(allCharacters.split('\n'), numPersonaje)[currentPage - 1].join('\n')}
-
-*❱❱ Personajes de Menor Costo:*
-\`\`\`Página ${currentPage} de ${totalPages}\`\`\`
-*⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯*
-${chunkArray(lowCostCharacters, numPersonaje)[currentPage - 1] ? chunkArray(lowCostCharacters, numPersonaje)[currentPage - 1].join('\n') : lowCostCharacters.join('\n')}
-
-*❱❱ Personajes de Mayor Costo:*
-\`\`\`Página ${currentPage} de ${totalPages}\`\`\`
-*⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯*
-${chunkArray(highCostCharacters, numPersonaje)[currentPage - 1] ? chunkArray(highCostCharacters, numPersonaje)[currentPage - 1].join('\n') : highCostCharacters.join('\n')}
-
-*❱❱ Personajes por Clase:*
-\`\`\`Página ${currentPage} de ${totalPages}\`\`\`
-*⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯*
-${formatCharacterList(sortedCharactersByClass)}
-
-*❱❱ Personajes por Tipo:*
-\`\`\`Página ${currentPage} de ${totalPages}\`\`\`
-*⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯*
-${formatCharacterList(charactersByType)}
-`.trim()
-}
+function formatClassList(list, order, page) {
+    let res = ''
+    order.forEach(clase => {
+        if (list[clase]) {
+            const chunks = chunkArray(list[clase], 5) // عرض 5 شخصيات من كل فئة لتجنب الطول الزائد
+            if (chunks[page - 1]) {
+                res += `\n*◈ ${clase}:*\n${chunks[page - 1].join('\n')}\n`
+            }
+        }
+    })
+    return res || '🏁 لا يوجد المزيد من التصنيفات في هذه الصفحة'
 }
 
-handler.command = /^(fylista|fyl|fantasyl|fantasylista)$/i
+handler.command = /^(fylista|fyl|قائمة_الفانتزي|شخصيات)$/i
 export default handler
