@@ -2,7 +2,7 @@
 ## 🌌 إمبراطورية زيرونوس - مـؤسس الـعـظـمـة 🌌
 
 <div align="center">
-  <img src="https://telegra.ph/file/aea15921a50814cf331ae.jpg" width="250" height="250" alt="Goku Black">
+  <img src="https://h.top4top.io/s_3696eh6st0.png" width="250" height="250" alt="Goku Black Emperor">
   <br>
   <img src="https://img.shields.io/badge/Founder-ZERONOS-red?style=for-the-badge" alt="Founder">
   <img src="https://img.shields.io/badge/Empire-HELL_EMPEROR-black?style=for-the-badge" alt="Hell Emperor">
